@@ -5,6 +5,9 @@ import { useState, useTransition } from "react";
 
 import { uploadImageAction } from "@/app/(admin)/admin/actions";
 
+/** هم‌سقف با storeImage در src/lib/images.ts. */
+const MAX_BYTES = 8 * 1024 * 1024;
+
 /**
  * انتخاب تصویر.
  *
@@ -29,12 +32,27 @@ export default function ImagePicker({
 
   const upload = (file: File) => {
     setError(null);
+
+    // همان سقف storeImage، پیش از ارسال: فایل بزرگ‌تر بی‌جهت چند مگابایت
+    // آپلود می‌شد و بعد رد می‌شد.
+    if (file.size > MAX_BYTES) {
+      setError(`حجم تصویر ${(file.size / 1024 / 1024).toFixed(1)} مگابایت است؛ حداکثر ۸ مگابایت.`);
+      return;
+    }
+
     const form = new FormData();
     form.set("file", file);
     startTransition(async () => {
-      const result = await uploadImageAction(form);
-      if (result.error) setError(result.error);
-      else if (result.url) onChange(result.url);
+      // اکشن در خطاهای سطح Next (مثلاً سقف حجم درخواست) پرتاب می‌کند، نه
+      // اینکه { error } برگرداند. بدون catch، آپلود بی‌صدا شکست می‌خورد و
+      // کاربر فقط می‌بیند که پیش‌نمایش ظاهر نشد.
+      try {
+        const result = await uploadImageAction(form);
+        if (result.error) setError(result.error);
+        else if (result.url) onChange(result.url);
+      } catch {
+        setError("آپلود ناموفق بود. اتصال را بررسی کنید یا تصویر کوچک‌تری بفرستید.");
+      }
     });
   };
 

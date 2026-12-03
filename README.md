@@ -281,14 +281,33 @@ Next صفحات را هنگام build در چند worker **جدا** prerender م
 ## استقرار
 
 ```bash
-git pull && npm install && npm run build && pm2 restart artaclean
+git pull && npm ci && npm run build && pm2 restart artaclean
 bash scripts/diagnose.sh        # عیب‌یابی: build کهنه، پروسه قدیمی، چانک ۴۰۴
 ```
 
-دو مسیر که باید بین دیپلوی‌ها باقی بمانند و در `.gitignore` هستند:
+`.env.local` روی سرور:
 
-- `data/` — فایل SQLite (یا `DATABASE_PATH` را بیرون از پروژه بگذارید)
-- `public/uploads/` — تصاویر آپلودی
+```
+ADMIN_EMAIL=…
+ADMIN_PASSWORD=…
+DATABASE_PATH=/var/lib/artaclean/artaclean.db
+SITE_URL=https://example.ir
+```
+
+`SITE_URL` پیش از `npm run build` لازم است: robots.txt و sitemap هنگام build
+استاتیک می‌شوند.
+
+**داده زمان اجرا یک پوشه است:** پوشه‌ای که `DATABASE_PATH` در آن است. فایل
+SQLite و پوشه `uploads/` تصاویر کنار هم‌اند — برای پشتیبان‌گیری یا جابه‌جایی
+سرور، همین یک پوشه کافی است.
+
+تصاویر عمداً در `public/` نیستند: `next start` فقط فایل‌هایی از public را سرو
+می‌کند که هنگام build وجود داشته‌اند، پس عکسی که بعداً از پنل آپلود می‌شد ۴۰۴
+می‌داد. `src/app/uploads/[file]/route.ts` آن‌ها را از دیسک سرو می‌کند (و برای
+نصب‌های قدیمی، از `public/uploads/` هم می‌خواند).
+
+پشت nginx، `client_max_body_size` باید دست‌کم `10m` باشد — هم‌اندازه
+`bodySizeLimit` در `next.config.mjs`؛ وگرنه آپلود عکس با ۴۱۳ رد می‌شود.
 
 ---
 

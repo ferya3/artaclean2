@@ -16,6 +16,13 @@ import { seedRows } from "@/lib/content/seed";
 
 const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "artaclean.db");
 
+/**
+ * پوشه داده زمان اجرا — کنار فایل دیتابیس.
+ * تصاویر آپلودی هم همین‌جا می‌روند تا دیتابیس و رسانه با هم پشتیبان‌گیری و
+ * جابه‌جا شوند و هیچ‌کدام با یک deploy از بین نروند.
+ */
+export const DATA_DIR = path.dirname(DB_PATH);
+
 let instance: DatabaseSync | null = null;
 
 export function db(): DatabaseSync {
