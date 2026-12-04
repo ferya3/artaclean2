@@ -14,6 +14,7 @@ import ProductTile from "@/components/product/ProductTile";
 import ProductVisual from "@/components/ui/ProductVisual";
 import Reveal from "@/components/motion/Reveal";
 import Carousel from "@/components/ui/Carousel";
+import PagedGrid from "@/components/ui/PagedGrid";
 import Rail from "@/components/ui/Rail";
 import { SectionHeading } from "@/components/ui/Primitives";
 import {
@@ -52,6 +53,16 @@ export default function HomePage() {
     .map(toCardData);
 
   const brandNames = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
+
+  const serviceCards = services.map((s) => (
+    <Link key={s.slug} href={`/services/${s.slug}`} className="card card-hover group block h-full p-4 lg:p-6">
+      <p className="truncate text-[10px] uppercase tracking-wider text-muted lg:text-[11px]">{s.latin}</p>
+      <p className="mt-1.5 text-sm font-bold leading-6 transition-colors group-hover:text-accent lg:text-base">
+        {s.name}
+      </p>
+      <p className="mt-2.5 hidden text-sm leading-7 text-muted sm:block">{s.blurb}</p>
+    </Link>
+  ));
 
   // ردیف دسته‌ها: یا همان‌هایی که مدیر انتخاب کرده، به همان ترتیب؛ یا اگر
   // چیزی انتخاب نشده، سه دسته اولی که محصول دارند. دسته بی‌محصول هرگز ردیف
@@ -346,22 +357,12 @@ export default function HomePage() {
               </Link>
             }
           />
-          {/* خدمات کوتاه‌اند: روی گوشی گرید دوتایی، بدون توضیح. */}
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-            {services.map((s) => (
-              <Link
-                key={s.slug}
-                href={`/services/${s.slug}`}
-                className="card card-hover group block h-full p-4 lg:p-6"
-              >
-                <p className="truncate text-[10px] uppercase tracking-wider text-muted lg:text-[11px]">{s.latin}</p>
-                <p className="mt-1.5 text-sm font-bold leading-6 transition-colors group-hover:text-accent lg:text-base">
-                  {s.name}
-                </p>
-                <p className="mt-2.5 hidden text-sm leading-7 text-muted sm:block">{s.blurb}</p>
-              </Link>
-            ))}
-          </div>
+          {/* گوشی: کاروسل ساده، هر صفحه ۴ خدمت در گرید دوتایی (بدون توضیح).
+              تبلت و دسکتاپ: همان گرید کامل. */}
+          <PagedGrid perPage={4} label={home.servicesTitle} className="sm:hidden">
+            {serviceCards}
+          </PagedGrid>
+          <div className="grid grid-cols-2 gap-3 max-sm:hidden sm:gap-4 lg:grid-cols-4">{serviceCards}</div>
         </Reveal>
       </section>
 
