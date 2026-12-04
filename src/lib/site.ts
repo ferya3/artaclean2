@@ -83,6 +83,8 @@ export interface HomeSettings {
   solutionsLead: string;
   trustEyebrow: string;
   trustTitle: string;
+  /** عکس تمام‌عرض بالای «چرا ما»، فقط موبایل. خالی = عکس پیش‌فرض سایت. */
+  trustImage: string;
   trust: { title: string; body: string }[];
   projectsEyebrow: string;
   projectsTitle: string;
@@ -186,6 +188,7 @@ export const defaultHome: HomeSettings = {
   solutionsTitle: "اگر مدل دستگاه را نمی‌دانید، از مسئله شروع کنید",
   solutionsLead: "هر صنعت، ترکیب آلودگی و محدودیت خودش را دارد. راهکار را از همان‌جا می‌بندیم.",
   trustEyebrow: "چرا ما",
+  trustImage: "",
   trustTitle: "خرید دستگاه صنعتی، نقطه پایان معامله نیست؛ نقطه شروع رابطه است",
   trust: [
     {

@@ -51,6 +51,9 @@ const BY_CATEGORY: Record<string, StockScene[]> = {
 // انبار اول: عکس لابی، عکس اول کادر اسکرابر درست زیر بنر هم هست.
 export const HERO_STOCK: string[] = [WAREHOUSE.src, FACTORY.src, LOBBY.src];
 
+/** عکس پیش‌فرض بالای «چرا ما» روی موبایل. */
+export const TRUST_STOCK: string = OFFICE_FLOOR.src;
+
 /** دسته‌ای که بعداً در پنل اضافه شود و عکس نداشته باشد. */
 const FALLBACK: StockScene[] = [LOBBY, WAREHOUSE, WIPING];
 

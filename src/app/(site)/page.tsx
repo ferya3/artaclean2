@@ -28,7 +28,7 @@ import {
 } from "@/lib/content";
 import { articleKindLabels } from "@/lib/data/knowledge";
 import { homeSettings } from "@/lib/site";
-import { stockScenes } from "@/lib/category-stock";
+import { stockScenes, TRUST_STOCK } from "@/lib/category-stock";
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -267,6 +267,15 @@ export default function HomePage() {
 
       {/* ══════════════════════════════════════════════ 07 — چرا ما */}
       <section className="shell py-12 max-sm:-order-5 lg:py-20">
+        {/* فقط موبایل: عکس تمام‌عرض بالای بخش، هم‌قد کادر چرخ (۱۶.۸rem). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={home.trustImage || TRUST_STOCK}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="-mx-4 -mt-12 mb-10 block h-[16.8rem] w-[calc(100%+2rem)] max-w-none object-cover sm:hidden"
+        />
         <Reveal>
           <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
           {/* گوشی: چرخ عنوان‌ها و شرح کوتاه کنارش (سبک «از خاک تا سازه»). */}

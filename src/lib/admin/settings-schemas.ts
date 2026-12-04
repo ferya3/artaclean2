@@ -283,6 +283,14 @@ const home: SettingsSchema = {
         { kind: "text", name: "trustEyebrow", label: "برچسب" },
         { kind: "text", name: "trustTitle", label: "عنوان", wide: true },
         {
+          kind: "image",
+          name: "trustImage",
+          label: "عکس بالای بخش (فقط موبایل)",
+          emptyText: "خالی — عکس پیش‌فرض سایت",
+          hint: "تمام‌عرض گوشی با ارتفاع ۲۶۹ پیکسل؛ عکس افقی حدود ۱۲۰۰×۸۵۰ بگذارید. وسط عکس نگه داشته و لبه‌ها بریده می‌شوند.",
+          wide: true,
+        },
+        {
           kind: "repeater",
           name: "trust",
           label: "ستون‌ها",
