@@ -25,7 +25,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * محصولات منتخب روی موبایل — همان کاروسل «چرا سفال؟» سایت کیان‌بهساز
- * (resources/js/alpine/feature-carousel.js در ریپوی kian).
+ * (resources/js/alpine/feature-carousel.js در ریپوی kian)، با رنگ‌های نسخه‌ی
+ * روشنش — بخش «از خاک تا سازه» (process.blade.php): قاب روشن، لبه‌ی کارت هم‌رنگ
+ * زمینه و متن تیره.
  *
  * کارت‌ها ردیف نیستند، دسته‌اند: همه روی هم در یک خانه‌ی مربعی. کارت فعال
  * جلوست؛ بعدی و قبلی ۹۶ پیکسل به دو طرف، ۸۵٪ اندازه، ۴۰٪ شفافیت و ۳ درجه
@@ -162,7 +164,7 @@ export default function FeaturedCoverflow({
           e.preventDefault();
           nudge(by);
         }}
-        className="flex flex-col items-center rounded-[2rem] border border-white/10 bg-white/[0.04] px-6 py-6 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
+        className="flex flex-col items-center rounded-[2rem] border border-line bg-canvas px-6 py-6 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
       >
         <div className="relative aspect-square w-full max-w-[21rem]">
           {products.map((p, i) => {
@@ -175,7 +177,7 @@ export default function FeaturedCoverflow({
             return (
               <div
                 key={p.slug}
-                className="fc-card absolute inset-0 origin-center overflow-hidden rounded-[1.75rem] border-4 border-white/85 bg-[#10161f] shadow-[0_2px_4px_rgb(0_0_0/0.05),0_28px_60px_-24px_rgb(0_0_0/0.5)]"
+                className="fc-card absolute inset-0 origin-center overflow-hidden rounded-[1.75rem] border-4 border-white bg-white shadow-[0_2px_4px_rgb(23_23_23/0.05),0_28px_60px_-24px_rgb(23_23_23/0.28)]"
                 style={cardStyle(i)}
                 aria-hidden={!active}
               >
@@ -195,7 +197,6 @@ export default function FeaturedCoverflow({
                     variant={p.facets.machineType}
                     brush={p.facets.brushType}
                     scale={visualScale(p.facets.areaMax)}
-                    tone="deep"
                     ratio="h-full"
                     label={p.model || p.name}
                     className={look}
@@ -204,7 +205,7 @@ export default function FeaturedCoverflow({
 
                 {/* نشان دسته — روی کارت پشتی هم تنها چیزی است که دیده می‌شود. */}
                 <span
-                  className="absolute start-5 top-5 grid size-11 place-items-center rounded-full border border-white/20 bg-black/40 text-white"
+                  className="absolute start-5 top-5 grid size-11 place-items-center rounded-full border border-white/30 bg-deep/80 text-white"
                   aria-hidden
                 >
                   <Icon className="size-5" strokeWidth={1.7} />
@@ -227,17 +228,17 @@ export default function FeaturedCoverflow({
                 style={{ opacity: active ? 1 : 0 }}
                 aria-hidden={!active}
               >
-                <h3 className="text-[1.0625rem] font-extrabold leading-tight text-white">{p.name}</h3>
+                <h3 className="text-[1.0625rem] font-extrabold leading-tight text-ink">{p.name}</h3>
                 {en && (
-                  <p className="num mt-1 text-[11px] uppercase tracking-[0.14em] text-white/65">{en}</p>
+                  <p className="num mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">{en}</p>
                 )}
-                {p.tagline && <p className="mt-3 text-[13px] leading-relaxed text-white/60">{p.tagline}</p>}
+                {p.tagline && <p className="mt-3 text-[13px] leading-relaxed text-muted">{p.tagline}</p>}
                 {spec && (
                   <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2">
-                    <span dir="ltr" className={cn("text-[1.0625rem] font-extrabold leading-tight text-[#8fbcff]", !spec.text && "num")}>
+                    <span dir="ltr" className={cn("text-[1.0625rem] font-extrabold leading-tight text-accent", !spec.text && "num")}>
                       {specValue(spec)}
                     </span>
-                    <span className="text-[13px] text-white/65">{spec.label}</span>
+                    <span className="text-[13px] text-muted">{spec.label}</span>
                   </p>
                 )}
                 <Link
@@ -245,7 +246,7 @@ export default function FeaturedCoverflow({
                   tabIndex={active ? 0 : -1}
                   onClick={(e) => e.stopPropagation()}
                   className={cn(
-                    "mt-4 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white ring-1 ring-white/15",
+                    "mt-4 inline-flex rounded-full bg-surface px-4 py-1.5 text-xs font-bold text-ink ring-1 ring-line",
                     !active && "pointer-events-none",
                   )}
                 >

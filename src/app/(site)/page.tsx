@@ -181,8 +181,8 @@ export default function HomePage() {
 
       {/* ══════════════════════════════════════ 04 — محصولات منتخب
           روی موبایل درست زیر دسته‌بندی (order هم‌ارزش با آن، بعدش در کد). */}
-      {/* روی گوشی بخش تیره است، مثل «چرا سفال؟»؛ قاب نیمه‌شفاف کاروسل روی همین زمینه. */}
-      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:overflow-hidden max-sm:border-0 max-sm:bg-[#0d1524] max-sm:py-10 max-sm:text-white max-sm:[&_.text-muted]:text-white/60 lg:py-20">
+      {/* کارت‌های کناری کاروسل موبایل تا لبه صفحه بیرون می‌زنند؛ بُرش روی خود بخش است. */}
+      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:overflow-hidden max-sm:py-10 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
