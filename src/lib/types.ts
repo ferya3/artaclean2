@@ -172,6 +172,8 @@ export interface Category {
   /** گروه‌بندی مگامنو: نظافت کف / فشار بالا / تخصصی / مصرفی */
   group: "floor" | "high-pressure" | "specialised" | "consumable";
   blurb: string;
+  /** عکس دسته — کاشی ردیف صفحه اصلی و کاروسل. نبودش یعنی تصویر برداری. */
+  image?: string;
   buyingGuide?: Id;
   /** فیلترهایی که برای این دسته معنا دارند. */
   filters: FilterKey[];
@@ -199,6 +201,8 @@ export interface Industry {
 export interface Brand {
   slug: Id;
   name: string;
+  /** لوگوی برند. نبودش یعنی نام برند به‌صورت نوشته نمایش داده شود. */
+  logo?: string;
   country: string;
   blurb: string;
   since: number;

@@ -131,7 +131,7 @@ export default function CategoryBrowser({
                       type="checkbox"
                       checked={checked}
                       onChange={() => push(toggleFilter(state, key, opt.value))}
-                      className="h-4 w-4 shrink-0 accent-[rgb(var(--c-accent))]"
+                      className="h-4 w-4 shrink-0 accent-[var(--color-accent)]"
                     />
                     <span className="flex-1">{opt.label}</span>
                     <span className="num text-xs text-muted/70">{fa(count)}</span>

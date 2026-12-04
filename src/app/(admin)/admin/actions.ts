@@ -24,7 +24,7 @@ import {
   writeSetting,
 } from "@/lib/db/content";
 import { setQuoteStatus } from "@/lib/db/queries";
-import { storeImage } from "@/lib/images";
+import { IMAGE_WIDTHS, storeImage } from "@/lib/images";
 
 export interface ActionState {
   error?: string;
@@ -279,8 +279,12 @@ export async function uploadImageAction(
   const file = form.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "فایلی انتخاب نشده است." };
 
+  // فقط اندازه‌های مجاز؛ هر مقدار دیگری از فرم به پیش‌فرض برمی‌گردد.
+  const requested = Number(form.get("max"));
+  const maxWidth = IMAGE_WIDTHS.find((w) => w === requested) ?? 1600;
+
   try {
-    const stored = await storeImage(file);
+    const stored = await storeImage(file, maxWidth);
     revalidatePath("/admin/media");
     return { url: `/uploads/${stored.filename}` };
   } catch (error) {

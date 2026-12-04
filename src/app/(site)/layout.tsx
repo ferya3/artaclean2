@@ -30,10 +30,12 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
           <Header
             nav={nav}
             site={{
+              logo: site.logo,
               brandName: site.brandName,
               brandShort: site.brandShort,
               phone: site.phone,
               phoneDisplay: site.phoneDisplay,
+              email: site.email,
               topbar: site.topbar,
             }}
           />

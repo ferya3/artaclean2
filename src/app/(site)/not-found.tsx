@@ -7,7 +7,7 @@ export default function NotFound() {
     <section className="section-deep grain py-32">
       <div
         className="glow start-1/2 top-10 h-80 w-80 -translate-x-1/2 opacity-25"
-        style={{ background: "rgb(var(--c-accent))" }}
+        style={{ background: "var(--color-accent)" }}
       />
       <div className="absolute inset-0 blueprint opacity-70" aria-hidden />
       <div className="shell relative text-center">

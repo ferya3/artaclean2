@@ -53,6 +53,7 @@ export type EnumKey =
   | "articleKind"
   | "downloadKind"
   | "filterKey"
+  | "highlightIcon"
   | "megaKey";
 
 interface FieldBase {
@@ -80,7 +81,13 @@ export type Field =
   | (FieldBase & { kind: "lines"; rows?: number; placeholder?: string })
   /** آرایه شناسه با انتخاب از محتوای موجود (محصولات مرتبط، دسته‌های پیشنهادی). */
   | (FieldBase & { kind: "refs"; source: OptionSource; options?: Option[] })
-  | (FieldBase & { kind: "image" })
+  | (FieldBase & {
+      kind: "image";
+      /** پهنای ذخیره‌شده؛ فقط بنر تمام‌عرض به ۲۴۰۰ نیاز دارد. */
+      maxWidth?: 1600 | 2400;
+      /** متن جای خالی — مثلاً «بدون لوگو، نام برند نوشته می‌شود». */
+      emptyText?: string;
+    })
   /** فهرستی از اشیاء هم‌شکل — خودش می‌تواند repeater داخلی داشته باشد. */
   | (FieldBase & {
       kind: "repeater";

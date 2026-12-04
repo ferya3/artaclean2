@@ -231,6 +231,7 @@ export function normalizeCategory(slug: string, data: unknown): Category {
     latin: str(o.latin),
     group: str(o.group, "floor") as Category["group"],
     blurb: str(o.blurb),
+    image: str(o.image) || undefined,
     buyingGuide: str(o.buyingGuide) || undefined,
     // دسته بدون فیلتر، صفحه‌ای بدون ستون کناری می‌دهد؛ برند همیشه معنا دارد.
     filters: filters.length ? filters : ["brand"],
@@ -242,6 +243,7 @@ export function normalizeBrand(slug: string, data: unknown): Brand {
   return {
     slug,
     name: str(o.name, slug),
+    logo: str(o.logo) || undefined,
     country: str(o.country),
     blurb: str(o.blurb),
     since: num(o.since, 0),

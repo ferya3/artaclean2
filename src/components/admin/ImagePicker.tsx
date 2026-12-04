@@ -21,11 +21,15 @@ export default function ImagePicker({
   hint,
   value,
   onChange,
+  maxWidth = 1600,
+  emptyText = "بدون تصویر — تصویر برداری نمایش داده می‌شود",
 }: {
   label: string;
   hint?: string;
   value: string;
   onChange: (next: string) => void;
+  maxWidth?: 1600 | 2400;
+  emptyText?: string;
 }) {
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +46,7 @@ export default function ImagePicker({
 
     const form = new FormData();
     form.set("file", file);
+    form.set("max", String(maxWidth));
     startTransition(async () => {
       // اکشن در خطاهای سطح Next (مثلاً سقف حجم درخواست) پرتاب می‌کند، نه
       // اینکه { error } برگرداند. بدون catch، آپلود بی‌صدا شکست می‌خورد و
@@ -63,13 +68,15 @@ export default function ImagePicker({
       <div className="relative overflow-hidden rounded-xl border border-line bg-canvas">
         {value ? (
           // تصویر آپلودی ابعاد از پیش معلومی ندارد؛ next/image اینجا سود
-          // چندانی ندارد و فقط پیکربندی اضافه می‌خواهد.
+          // چندانی ندارد و فقط پیکربندی اضافه می‌خواهد. contain و نه cover:
+          // همین پیش‌نمایش برای لوگو و بنر عریض هم هست و برش، دقیقاً همان
+          // چیزی را پنهان می‌کرد که مدیر باید ببیند.
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={value} alt="پیش‌نمایش" className="aspect-4/3 w-full object-cover" />
+          <img src={value} alt="پیش‌نمایش" className="aspect-4/3 w-full object-contain p-2" />
         ) : (
           <div className="grid aspect-4/3 place-items-center gap-2 text-xs text-muted">
             <ImageOff className="size-5" aria-hidden />
-            بدون تصویر — تصویر برداری دستگاه نمایش داده می‌شود
+            {emptyText}
           </div>
         )}
 
@@ -107,7 +114,8 @@ export default function ImagePicker({
       {error && <p className="mt-2 text-[11px] text-accent-2">{error}</p>}
       {hint && <p className="mt-2 text-[11px] leading-5 text-muted">{hint}</p>}
       <p className="mt-2 text-[11px] leading-5 text-muted">
-        هر تصویری که آپلود شود به WebP تبدیل و تا ۱۶۰۰ پیکسل کوچک می‌شود.
+        هر تصویری که آپلود شود به WebP تبدیل و تا {maxWidth === 2400 ? "۲۴۰۰" : "۱۶۰۰"} پیکسل
+        کوچک می‌شود.
       </p>
     </div>
   );

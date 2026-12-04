@@ -36,6 +36,15 @@ export interface StoredImage {
 }
 
 /**
+ * بیشینه پهنای ذخیره‌شده.
+ * ۱۶۰۰ برای عکس محصول و لوگو کافی است. بنر صفحه اصلی تقریباً کل عرض صفحه
+ * را می‌گیرد و روی نمایشگر رتینا با ۱۶۰۰ پیکسل تار دیده می‌شود؛ فقط همان
+ * ۲۴۰۰ می‌گیرد، نه همه — وگرنه هر کارت محصول بی‌جهت سنگین می‌شد.
+ */
+export const IMAGE_WIDTHS = [1600, 2400] as const;
+export type ImageWidth = (typeof IMAGE_WIDTHS)[number];
+
+/**
  * ذخیره تصویر آپلودی.
  *
  * هر چه آپلود می‌شود به WebP تبدیل می‌شود، نه ذخیره خام. عکس محصول که از
@@ -45,7 +54,7 @@ export interface StoredImage {
  * نام فایل از محتوا ساخته می‌شود (هش)، نه از نام اصلی: نام کاربر می‌تواند
  * «../../etc/passwd» یا یک نام تکراری باشد.
  */
-export async function storeImage(file: File): Promise<StoredImage> {
+export async function storeImage(file: File, maxWidth: ImageWidth = 1600): Promise<StoredImage> {
   if (!ALLOWED.has(file.type)) {
     throw new Error("فرمت تصویر پشتیبانی نمی‌شود (JPEG، PNG، WebP یا AVIF).");
   }
@@ -57,7 +66,7 @@ export async function storeImage(file: File): Promise<StoredImage> {
 
   const output = await sharp(input)
     .rotate() // اعمال جهت EXIF، وگرنه عکس موبایل چرخیده ذخیره می‌شود
-    .resize({ width: 1600, height: 1600, fit: "inside", withoutEnlargement: true })
+    .resize({ width: maxWidth, height: maxWidth, fit: "inside", withoutEnlargement: true })
     .webp({ quality: 82 })
     .toBuffer({ resolveWithObject: true });
 

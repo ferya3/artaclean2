@@ -94,7 +94,7 @@ export function PageHeader({
     <header className="section-deep grain">
       <div
         className="glow -top-24 start-[12%] h-72 w-72 opacity-25"
-        style={{ background: "rgb(var(--c-accent))" }}
+        style={{ background: "var(--color-accent)" }}
       />
       <div className="absolute inset-0 blueprint opacity-70" aria-hidden />
       <div className="shell relative grid gap-10 py-14 sm:py-20 lg:grid-cols-12">

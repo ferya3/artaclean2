@@ -91,7 +91,7 @@ export default async function ProductPage({ params }: Params) {
       <section className="section-deep grain pb-16 pt-6">
         <div
           className="glow -top-16 start-[20%] h-96 w-96 opacity-25"
-          style={{ background: "rgb(var(--c-accent))" }}
+          style={{ background: "var(--color-accent)" }}
         />
         <div className="absolute inset-0 blueprint opacity-70" aria-hidden />
 
@@ -252,7 +252,7 @@ export default async function ProductPage({ params }: Params) {
             <div className="section-deep grain sticky top-32 rounded-xl2 p-8">
               <div
                 className="glow -top-8 start-4 h-32 w-32 opacity-30"
-                style={{ background: "rgb(var(--c-accent))" }}
+                style={{ background: "var(--color-accent)" }}
               />
               <div className="relative">
                 <p className="text-lg font-bold text-white">

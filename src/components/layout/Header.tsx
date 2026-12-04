@@ -1,21 +1,24 @@
 "use client";
 
+import { ChevronDown, ClipboardList, GitCompareArrows, Mail, Menu, Phone, Search, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
 import { useCompare } from "@/store/compare";
 import SearchDialog from "@/components/layout/SearchDialog";
-import type { MegaGroup, MegaKey, SiteNav } from "@/lib/nav";
+import type { MegaGroup, MegaKey, NavLink, SiteNav } from "@/lib/nav";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 /** آنچه هدر از تنظیمات سایت لازم دارد — نه بیشتر. */
 export interface HeaderSite {
+  logo: string;
   brandName: string;
   brandShort: string;
   phone: string;
   phoneDisplay: string;
+  email: string;
   topbar: string;
 }
 
@@ -25,22 +28,44 @@ const megaMeta: Record<MegaKey, { heading: string; allHref: string; allLabel: st
   services: { heading: "خدمات پیش و پس از فروش", allHref: "/services", allLabel: "مشاهده همه خدمات" },
 };
 
+/**
+ * هدر سه‌طبقه، به سبک فروشگاه‌های تجهیزات:
+ *
+ *   ۱) نوار سرمه‌ای باریک — پیام کوتاه، تلفن و ایمیل
+ *   ۲) ردیف سفید — جستجو، لوگوی وسط، مقایسه و درخواست پیش‌فاکتور
+ *   ۳) ردیف منو — آیتم‌های قرصی‌شکل، آیتم فعال آبی
+ *
+ * سه طبقه عمداً هم‌سطح‌اند (fragment) نه داخل یک <header>: ردیف منو روی
+ * دسکتاپ sticky است، و sticky فقط تا انتهای والدش می‌چسبد. اگر داخل یک
+ * ظرف هم‌قد خودش بود، با اسکرول همراه همان ظرف کنار می‌رفت. حالا والدش کل
+ * صفحه است و تا پایین می‌ماند. وقتی چسبید، لوگوی کوچک و دکمه پیش‌فاکتور در
+ * دو سرش ظاهر می‌شوند تا ردیف بالایی که رفته، چیزی کم نگذاشته باشد.
+ *
+ * روی موبایل ردیف منو نیست (منوی کشویی جایش را می‌گیرد) و به‌جایش ردیف
+ * لوگو sticky است.
+ */
 export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }) {
   const [open, setOpen] = useState<MegaKey | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [stuck, setStuck] = useState(false);
+  const navRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pathname = usePathname();
   const { items } = useCompare();
 
-  // همه صفحات با یک باند تیره شروع می‌شوند، پس هدر در بالای صفحه شفاف است
-  // و با اسکرول به سطح جامد تبدیل می‌شود.
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 32);
+    const onScroll = () => {
+      const top = navRef.current?.getBoundingClientRect().top;
+      setStuck(top !== undefined && top <= 0.5);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -71,92 +96,151 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
     if (closeTimer.current) clearTimeout(closeTimer.current);
   };
 
-  const solid = scrolled || open !== null;
+  // «/» پیشوند همه مسیرهاست؛ خانه فقط وقتی فعال است که دقیقاً روی خانه باشیم.
+  const isActive = (item: NavLink) =>
+    item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
 
   return (
     <>
-      {/* نوار خدماتی — با اسکرول کنار می‌رود */}
-      <div className="relative z-50 hidden bg-deep text-white/55 lg:block">
-        <div className="shell flex h-10 items-center justify-between text-xs">
-          <p className="flex items-center gap-2">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-pulse-ring rounded-full bg-accent" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
-            </span>
-            {site.topbar}
-          </p>
-          <div className="flex items-center gap-6">
-            <Link href="/spare-parts" className="transition-colors hover:text-white">
+      {/* ───────────────────────── ۱. نوار سرمه‌ای */}
+      <div className="bg-deep-2 text-white/85">
+        <div className="shell flex h-9 items-center justify-between gap-4 text-[12.5px]">
+          <p className="truncate">{site.topbar}</p>
+          <div className="flex shrink-0 items-center gap-5">
+            <Link href="/spare-parts" className="hidden transition-colors hover:text-white md:inline">
               استعلام قطعه یدکی
             </Link>
-            <a href={`tel:${site.phone}`} className="num transition-colors hover:text-white" dir="ltr">
+            <a
+              href={`tel:${site.phone}`}
+              className="num hidden items-center gap-1.5 transition-colors hover:text-white sm:flex"
+              dir="ltr"
+            >
+              <Phone className="size-3.5" aria-hidden />
               {site.phoneDisplay}
             </a>
+            {site.email && (
+              <a
+                href={`mailto:${site.email}`}
+                className="hidden items-center gap-1.5 transition-colors hover:text-white lg:flex"
+                dir="ltr"
+              >
+                <Mail className="size-3.5" aria-hidden />
+                {site.email}
+              </a>
+            )}
           </div>
         </div>
       </div>
 
-      <header
-        className={`sticky top-0 z-40 transition-all duration-500 ease-out ${
-          solid
-            ? "border-b border-line bg-surface/88 shadow-[0_10px_30px_-24px_rgb(13_15_18/0.5)] backdrop-blur-xl"
-            : "border-b border-white/[0.07] bg-deep"
-        }`}
-      >
-        <div className={`shell flex items-center gap-4 transition-all duration-500 ${solid ? "h-16" : "h-20"}`}>
-          <button
-            type="button"
-            onClick={() => setMobileOpen(true)}
-            className={`-ms-2 rounded-lg p-2 transition-colors lg:hidden ${
-              solid ? "text-ink hover:bg-ink/5" : "text-white hover:bg-white/10"
-            }`}
-            aria-label="باز کردن منو"
-          >
-            <BurgerIcon />
-          </button>
-
-          <Link href="/" className="group flex shrink-0 items-center gap-2.5">
-            <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl bg-gradient-to-br from-accent to-accent-2 text-sm font-black text-white shadow-glow transition-transform duration-500 group-hover:scale-105">
-              {site.brandShort}
-            </span>
-            <span
-              className={`hidden text-[17px] font-extrabold tracking-tight transition-colors sm:block ${
-                solid ? "text-ink" : "text-white"
-              }`}
+      {/* ───────────────────────── ۲. ردیف لوگو */}
+      <div className="z-40 border-b border-line bg-surface max-lg:sticky max-lg:top-0">
+        <div className="shell grid h-16 grid-cols-[1fr_auto_1fr] items-center gap-3 lg:h-[104px]">
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={() => setMobileOpen(true)}
+              className="-ms-2 rounded-lg p-2 text-ink transition-colors hover:bg-canvas lg:hidden"
+              aria-label="باز کردن منو"
             >
-              {site.brandName}
-            </span>
+              <Menu className="size-6" aria-hidden />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="flex items-center gap-2.5 rounded-xl p-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent lg:-ms-2"
+              aria-label="جستجو"
+            >
+              <Search className="size-6" strokeWidth={2} aria-hidden />
+              <span className="hidden lg:inline">جستجو</span>
+            </button>
+          </div>
+
+          <Link href="/" className="justify-self-center" aria-label={`${site.brandName} — خانه`}>
+            <Logo site={site} size="lg" />
           </Link>
 
-          <nav className="hidden flex-1 items-center gap-0.5 lg:flex" aria-label="منوی اصلی">
+          <div className="flex items-center justify-end gap-1 sm:gap-3">
+            <Link
+              href="/compare"
+              className="relative flex items-center gap-2.5 rounded-xl p-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent"
+            >
+              <GitCompareArrows className="size-6" strokeWidth={1.8} aria-hidden />
+              <span className="hidden lg:inline">مقایسه</span>
+              {items.length > 0 && (
+                <span className="absolute -top-0.5 start-6 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
+                  <span className="num">{items.length}</span>
+                </span>
+              )}
+            </Link>
+            <Link
+              href="/quote"
+              className="flex items-center gap-2.5 rounded-xl p-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent"
+            >
+              <ClipboardList className="size-6" strokeWidth={1.8} aria-hidden />
+              <span className="hidden lg:inline">درخواست پیش‌فاکتور</span>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* ───────────────────────── ۳. ردیف منو (فقط دسکتاپ) */}
+      <div
+        ref={navRef}
+        className={cn(
+          "sticky top-0 z-40 hidden bg-surface/95 backdrop-blur-md transition-shadow duration-300 lg:block",
+          stuck ? "border-b border-line shadow-[0_12px_30px_-24px_rgb(17_24_39/0.45)]" : "",
+        )}
+      >
+        <div className="shell flex h-[72px] items-center gap-4">
+          {/* لوگوی کوچک — فقط وقتی ردیف بالا از دید رفته */}
+          <Link
+            href="/"
+            aria-hidden={!stuck}
+            tabIndex={stuck ? undefined : -1}
+            className={cn(
+              "shrink-0 overflow-hidden transition-all duration-300",
+              stuck ? "me-3 max-w-48 opacity-100" : "max-w-0 opacity-0",
+            )}
+          >
+            <Logo site={site} size="sm" />
+          </Link>
+
+          <nav className="flex flex-1 items-center gap-1.5" aria-label="منوی اصلی">
             {nav.primary.map((item) => {
-              const active = pathname.startsWith(item.href);
+              const active = isActive(item);
+              const expanded = item.mega !== null && open === item.mega;
               return (
                 <div
                   key={item.href}
                   onMouseEnter={() => {
                     cancelClose();
-                    setOpen(item.mega ?? null);
+                    setOpen(item.mega);
                   }}
                   onMouseLeave={scheduleClose}
                 >
                   <Link
                     href={item.href}
-                    data-active={active || open === item.mega}
-                    className={`nav-link ${
-                      solid
-                        ? active
-                          ? "text-ink"
-                          : "text-muted hover:text-ink"
-                        : active
-                          ? "text-white"
-                          : "text-white/65 hover:text-white"
-                    }`}
-                    aria-expanded={item.mega ? open === item.mega : undefined}
+                    aria-expanded={item.mega ? expanded : undefined}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "flex h-11 items-center gap-1.5 rounded-full px-5 text-[15px] font-bold transition-colors duration-200",
+                      active
+                        ? "bg-accent text-white shadow-[0_8px_20px_-10px] shadow-accent/70"
+                        : expanded
+                          ? "bg-canvas text-ink"
+                          : "text-ink hover:bg-canvas",
+                    )}
                   >
                     {item.label}
                     {item.mega && (
-                      <ChevronIcon className={open === item.mega ? "rotate-180" : ""} />
+                      <ChevronDown
+                        className={cn(
+                          "size-4 transition-transform duration-300",
+                          expanded && "rotate-180",
+                        )}
+                        strokeWidth={2.6}
+                        aria-hidden
+                      />
                     )}
                   </Link>
                 </div>
@@ -164,56 +248,23 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
             })}
           </nav>
 
-          <div className="ms-auto flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className={`flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
-                solid ? "text-muted hover:bg-ink/5 hover:text-ink" : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-              aria-label="جستجو"
-            >
-              <SearchIcon />
-              <span className="hidden xl:inline">جستجو</span>
-              <kbd
-                className={`num hidden rounded border px-1.5 py-0.5 text-[10px] xl:inline ${
-                  solid ? "border-line text-muted" : "border-white/20 text-white/50"
-                }`}
-              >
-                ⌘K
-              </kbd>
-            </button>
-
-            <Link
-              href="/compare"
-              className={`relative flex items-center gap-2 rounded-xl px-3 py-2 text-sm transition-colors ${
-                solid ? "text-muted hover:bg-ink/5 hover:text-ink" : "text-white/70 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              <CompareIcon />
-              <span className="hidden xl:inline">مقایسه</span>
-              {items.length > 0 && (
-                <span className="absolute -top-0.5 start-1 grid h-4 min-w-4 place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
-                  <span className="num">{items.length}</span>
-                </span>
-              )}
-            </Link>
-
-            <Link
-              href="/quote"
-              className={cn(
-                buttonVariants({ variant: solid ? "accent" : "glass", size: "sm" }),
-                "hidden sm:inline-flex",
-              )}
-            >
-              درخواست مشاوره
-            </Link>
-          </div>
+          <Link
+            href="/quote"
+            aria-hidden={!stuck}
+            tabIndex={stuck ? undefined : -1}
+            className={cn(
+              buttonVariants({ variant: "accent", size: "sm" }),
+              "shrink-0 transition-all duration-300",
+              stuck ? "opacity-100" : "pointer-events-none opacity-0",
+            )}
+          >
+            درخواست پیش‌فاکتور
+          </Link>
         </div>
 
         {open && (
           <div
-            className="absolute inset-x-0 top-full hidden lg:block"
+            className="absolute inset-x-0 top-full"
             onMouseEnter={cancelClose}
             onMouseLeave={scheduleClose}
           >
@@ -224,18 +275,55 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
             </div>
           </div>
         )}
-      </header>
+      </div>
 
       {mobileOpen && (
         <MobileNav
           nav={nav}
           site={site}
+          isActive={isActive}
           onClose={() => setMobileOpen(false)}
           onSearch={() => setSearchOpen(true)}
         />
       )}
       <SearchDialog open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
+  );
+}
+
+/** لوگوی آپلودی، یا اگر نباشد، نشان کوتاه + نام برند. */
+function Logo({ site, size }: { site: HeaderSite; size: "sm" | "lg" }) {
+  if (site.logo) {
+    return (
+      // ابعاد لوگوی آپلودی از پیش معلوم نیست؛ فقط ارتفاع مهار می‌شود.
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={site.logo}
+        alt={site.brandName}
+        className={cn("w-auto object-contain", size === "lg" ? "h-10 lg:h-14" : "h-9")}
+      />
+    );
+  }
+
+  return (
+    <span className="flex items-center gap-2.5">
+      <span
+        className={cn(
+          "grid place-items-center rounded-xl bg-linear-to-br from-accent to-accent-2 font-black text-white",
+          size === "lg" ? "size-10 text-sm lg:size-12 lg:text-base" : "size-9 text-xs",
+        )}
+      >
+        {site.brandShort}
+      </span>
+      <span
+        className={cn(
+          "font-extrabold tracking-tight text-ink",
+          size === "lg" ? "text-lg lg:text-[22px]" : "text-base",
+        )}
+      >
+        {site.brandName}
+      </span>
+    </span>
   );
 }
 
@@ -246,7 +334,7 @@ function MegaPanel({ groups, which }: { groups: MegaGroup[]; which: MegaKey }) {
     <div className="grid grid-cols-12">
       <div className="col-span-9 p-8">
         <div className="mb-7 flex items-baseline justify-between border-b border-line pb-4">
-          <h2 className="text-sm font-bold">{meta.heading}</h2>
+          <p className="text-sm font-bold">{meta.heading}</p>
           <Link href={meta.allHref} className="group text-sm font-medium text-accent">
             {meta.allLabel}
             <span className="inline-block transition-transform duration-300 group-hover:-translate-x-1"> ←</span>
@@ -278,13 +366,10 @@ function MegaPanel({ groups, which }: { groups: MegaGroup[]; which: MegaKey }) {
 
       {/* ستون کمکی برای کاربری که نمی‌داند دنبال کدام دسته است */}
       <aside className="section-deep grain col-span-3 p-8">
-        <div
-          className="glow -top-10 start-0 h-40 w-40 opacity-30"
-          style={{ background: "rgb(var(--c-accent))" }}
-        />
+        <div className="glow -top-10 start-0 h-40 w-40 opacity-30" style={{ background: "var(--color-accent)" }} />
         <div className="relative">
           <p className="text-base font-bold text-white">چه دستگاهی نیاز دارید؟</p>
-          <p className="mt-3 text-sm leading-7 text-white/55">
+          <p className="mt-3 text-sm leading-7 text-white/60">
             اگر مدل دستگاه را نمی‌دانید، با چهار پرسش درباره سطح، آلودگی و متراژ، گزینه‌های مناسب
             سایت شما را فهرست می‌کنیم.
           </p>
@@ -303,109 +388,90 @@ function MegaPanel({ groups, which }: { groups: MegaGroup[]; which: MegaKey }) {
 function MobileNav({
   nav,
   site,
+  isActive,
   onClose,
   onSearch,
 }: {
   nav: SiteNav;
   site: HeaderSite;
+  isActive: (item: NavLink) => boolean;
   onClose: () => void;
   onSearch: () => void;
 }) {
+  const extra: NavLink[] = [
+    { label: "مقایسه دستگاه‌ها", href: "/compare", mega: null },
+    { label: "قطعات یدکی", href: "/spare-parts", mega: null },
+    { label: "تماس با ما", href: "/company/contact", mega: null },
+  ];
+
   return (
     <div className="fixed inset-0 z-50 lg:hidden">
-      <div className="absolute inset-0 bg-deep/60 backdrop-blur-sm" onClick={onClose} aria-hidden />
-      <div className="section-deep absolute inset-y-0 end-0 flex w-[88%] max-w-sm flex-col">
-        <div className="relative flex h-16 items-center justify-between border-b border-white/10 px-5">
-          <span className="font-bold text-white">منو</span>
-          <button type="button" onClick={onClose} className="rounded-lg p-2 text-white/70" aria-label="بستن منو">
-            <CloseIcon />
+      <div className="absolute inset-0 bg-deep/50 backdrop-blur-sm" onClick={onClose} aria-hidden />
+      <div className="absolute inset-y-0 start-0 flex w-[86%] max-w-sm flex-col bg-surface shadow-pop">
+        <div className="flex h-16 items-center justify-between border-b border-line px-5">
+          <Logo site={site} size="sm" />
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-lg p-2 text-muted transition-colors hover:bg-canvas hover:text-ink"
+            aria-label="بستن منو"
+          >
+            <X className="size-5" aria-hidden />
           </button>
         </div>
 
-        <div className="relative flex-1 overflow-y-auto px-5 py-5">
-          <button type="button" onClick={() => { onClose(); onSearch(); }} className={cn(buttonVariants({ variant: "glass", size: "sm" }), "mb-3 w-full justify-start gap-2")}>
-            <SearchIcon />
+        <div className="flex-1 overflow-y-auto px-4 py-5">
+          <button
+            type="button"
+            onClick={() => {
+              onClose();
+              onSearch();
+            }}
+            className="mb-5 flex w-full items-center gap-2.5 rounded-xl border border-line bg-canvas px-4 py-3 text-sm text-muted"
+          >
+            <Search className="size-4" aria-hidden />
             جستجوی محصول، قطعه یا راهنما
           </button>
 
-          <Link href="/advisor" className={cn(buttonVariants({ variant: "accent" }), "mb-6 w-full")} onClick={onClose}>
+          <nav className="space-y-1" aria-label="منوی موبایل">
+            {[...nav.primary, ...extra].map((item) => {
+              const active = isActive(item);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  aria-current={active ? "page" : undefined}
+                  className={cn(
+                    "flex items-center justify-between rounded-full px-5 py-3 text-[15px] font-bold transition-colors",
+                    active ? "bg-accent text-white" : "text-ink hover:bg-canvas",
+                  )}
+                >
+                  {item.label}
+                  <span className={active ? "text-white/70" : "text-muted/50"}>←</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          <Link
+            href="/advisor"
+            onClick={onClose}
+            className={cn(buttonVariants({ variant: "outline" }), "mt-6 w-full")}
+          >
             پیدا کردن دستگاه مناسب
           </Link>
 
-          <nav className="divide-y divide-white/10">
-            {[
-              ...nav.primary,
-              { label: "مقایسه دستگاه‌ها", href: "/compare" },
-              { label: "قطعات یدکی", href: "/spare-parts" },
-              { label: "تماس با ما", href: "/company/contact" },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={onClose}
-                className="flex items-center justify-between py-3.5 text-[15px] font-medium text-white/85"
-              >
-                {item.label}
-                <span className="text-white/25">←</span>
-              </Link>
-            ))}
-          </nav>
-
-          <a href={`tel:${site.phone}`} className="num mt-8 block text-lg font-bold text-white" dir="ltr">
+          <a
+            href={`tel:${site.phone}`}
+            className="num mt-6 flex items-center justify-center gap-2 text-lg font-bold text-ink"
+            dir="ltr"
+          >
+            <Phone className="size-4 text-accent" aria-hidden />
             {site.phoneDisplay}
           </a>
         </div>
       </div>
     </div>
-  );
-}
-
-function BurgerIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M4 7h16M4 12h16M4 17h10" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CloseIcon() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ChevronIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      width="12"
-      height="12"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      className={`transition-transform duration-300 ${className}`}
-      aria-hidden
-    >
-      <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <circle cx="11" cy="11" r="7" />
-      <path d="M20 20l-3.2-3.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function CompareIcon() {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden>
-      <path d="M9 5v14M15 5v14M4 9h10M10 15h10" strokeLinecap="round" />
-    </svg>
   );
 }

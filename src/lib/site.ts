@@ -20,6 +20,8 @@ export interface SiteSettings {
    * می‌نشیند. «wide»: نوارهای تیره و روشن تا لبه پنجره کشیده می‌شوند.
    */
   layout: string;
+  /** لوگوی هدر. نبودش یعنی نشان کوتاه + نام برند به‌صورت نوشته. */
+  logo: string;
   brandName: string;
   brandShort: string;
   description: string;
@@ -45,12 +47,24 @@ export interface HomeSettings {
   heroSecondaryLabel: string;
   heroSecondaryHref: string;
   stats: { value: string; label: string }[];
-  badgeOneValue: string;
-  badgeOneLabel: string;
-  badgeTwoValue: string;
-  badgeTwoLabel: string;
-  heroCaption: string;
-  brandsLabel: string;
+  /**
+   * بنر صفحه اصلی. بدون عکس، یک بنر ساخته‌شده از همین متن‌ها و تصویر برداری
+   * دستگاه نمایش داده می‌شود. با عکس، متن روی عکس می‌نشیند — مگر عکس خودش
+   * متن داشته باشد و heroOverlay خاموش شود.
+   */
+  heroImage: string;
+  /** نسخه عمودی برای موبایل؛ بنر عریض با متن، روی گوشی ناخوانا می‌شود. */
+  heroImageMobile: string;
+  heroLink: string;
+  heroOverlay: boolean;
+  /** نوار مزایا زیر بنر. icon یکی از کلیدهای HIGHLIGHT_ICONS است. */
+  highlights: { icon: string; title: string; body: string }[];
+  brandsTitle: string;
+  /**
+   * دسته‌هایی که در صفحه اصلی ردیف «کاشی + محصولات» می‌گیرند، به همین ترتیب.
+   * خالی یعنی خودکار: سه دسته اول که محصول دارند.
+   */
+  rowCategories: string[];
   categoriesEyebrow: string;
   categoriesTitle: string;
   categoriesLead: string;
@@ -94,6 +108,7 @@ export interface NavSettings {
 
 export const defaultSite: SiteSettings = {
   layout: "boxed",
+  logo: "",
   brandName: "آرتا کلین",
   brandShort: "AC",
   description:
@@ -125,12 +140,34 @@ export const defaultHome: HomeSettings = {
     { value: "۱۲۰۰+", label: "دستگاه نصب‌شده" },
     { value: "۹۶٪", label: "تمدید قرارداد سرویس" },
   ],
-  badgeOneValue: "5,000",
-  badgeOneLabel: "m²/h راندمان",
-  badgeTwoValue: "5.5",
-  badgeTwoLabel: "ساعت کارکرد",
-  heroCaption: "یک اپراتور · یک شیفت · ۱۸٬۰۰۰ متر مربع",
-  brandsLabel: "برندهای موجود در کاتالوگ:",
+  heroImage: "",
+  heroImageMobile: "",
+  heroLink: "",
+  heroOverlay: true,
+  highlights: [
+    {
+      icon: "truck",
+      title: "تحویل در سراسر کشور",
+      body: "ارسال، نصب و راه‌اندازی در محل، در هر شهری که باشید.",
+    },
+    {
+      icon: "shield",
+      title: "گارانتی مکتوب",
+      body: "۱۲ ماه دستگاه و ۲۴ ماه باتری لیتیوم، با شرایط شفاف پیش از خرید.",
+    },
+    {
+      icon: "headset",
+      title: "مشاوره فنی رایگان",
+      body: "انتخاب دستگاه بر اساس متراژ و نوع آلودگی واقعی سایت شما.",
+    },
+    {
+      icon: "wrench",
+      title: "قطعه و سرویس",
+      body: "سرویس دوره‌ای، قطعه یدکی و اعزام تکنسین پس از خرید.",
+    },
+  ],
+  brandsTitle: "برندهای ما",
+  rowCategories: [],
   categoriesEyebrow: "محصولات",
   categoriesTitle: "دسته‌بندی تجهیزات",
   categoriesLead: "اگر می‌دانید دنبال چه نوع دستگاهی هستید، از اینجا شروع کنید.",
@@ -182,6 +219,7 @@ export const defaultHome: HomeSettings = {
 
 export const defaultNav: NavSettings = {
   primary: [
+    { label: "خانه", href: "/", mega: "" },
     { label: "محصولات", href: "/products", mega: "products" },
     { label: "راهکارها", href: "/solutions", mega: "solutions" },
     { label: "برندها", href: "/brands", mega: "" },

@@ -24,12 +24,15 @@ import { cn } from "@/lib/utils";
 export default function Carousel({
   label,
   perView = 4,
+  grid = "sm:grid-cols-2",
   children,
   className,
 }: {
   label: string;
   /** تعداد کارت در هر نما، روی دسکتاپ. */
   perView?: 3 | 4 | 5;
+  /** ستون‌های گرید زیر lg — مثلاً لوگوی برند روی موبایل دوتایی است. */
+  grid?: string;
   children: React.ReactNode;
   className?: string;
 }) {
@@ -78,7 +81,8 @@ export default function Carousel({
         ref={trackRef}
         data-lenis-prevent-horizontal
         className={cn(
-          "grid gap-5 sm:grid-cols-2",
+          "grid gap-5",
+          grid,
           // دسکتاپ: یک ردیف افقی. پهنای هر کارت از تعداد در هر نما و فاصله‌ها
           // حساب می‌شود تا لبه آخرین کارت دقیقاً روی لبه ردیف بنشیند.
           "lg:flex lg:snap-x lg:snap-mandatory lg:overflow-x-auto lg:overscroll-x-contain",

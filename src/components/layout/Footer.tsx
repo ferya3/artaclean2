@@ -8,7 +8,7 @@ export default function Footer({ nav, site }: { nav: SiteNav; site: SiteSettings
     <footer className="section-deep grain">
       <div
         className="glow bottom-[-8rem] start-[15%] h-80 w-96 opacity-15"
-        style={{ background: "rgb(var(--c-accent))" }}
+        style={{ background: "var(--color-accent)" }}
       />
       <div className="absolute inset-0 blueprint opacity-60" aria-hidden />
 

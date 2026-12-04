@@ -189,6 +189,8 @@ export default function FieldInput({
           hint={field.hint}
           value={asString(value)}
           onChange={set}
+          maxWidth={field.maxWidth}
+          emptyText={field.emptyText}
         />
       );
 

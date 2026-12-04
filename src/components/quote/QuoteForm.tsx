@@ -401,7 +401,7 @@ function Check({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="h-4 w-4 accent-[rgb(var(--c-accent))]"
+        className="h-4 w-4 accent-[var(--color-accent)]"
       />
       {label}
     </label>

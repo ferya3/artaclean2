@@ -1,0 +1,173 @@
+import Link from "next/link";
+
+import ProductVisual from "@/components/ui/ProductVisual";
+import { buttonVariants } from "@/components/ui/button";
+import type { HomeSettings } from "@/lib/site";
+import { cn } from "@/lib/utils";
+
+type Banner = Pick<
+  HomeSettings,
+  | "heroEyebrow"
+  | "heroTitleTop"
+  | "heroTitleAccent"
+  | "heroLead"
+  | "heroPrimaryLabel"
+  | "heroPrimaryHref"
+  | "heroSecondaryLabel"
+  | "heroSecondaryHref"
+  | "stats"
+  | "heroImage"
+  | "heroImageMobile"
+  | "heroLink"
+  | "heroOverlay"
+>;
+
+/**
+ * بنر صفحه اصلی.
+ *
+ * سه حالت، همه از پنل:
+ *   ۱) بدون عکس — بنری از متن‌ها و تصویر برداری دستگاه؛ سایت تازه‌نصب هم
+ *      بنر کامل دارد.
+ *   ۲) عکس + متن روی آن — عکس محیطی، متن و دکمه‌ها روی سمت شروع.
+ *   ۳) عکس بدون متن — وقتی متن را داخل خود عکس طراحی کرده‌اید؛ کل بنر لینک
+ *      می‌شود و تیتر فقط برای موتور جستجو و صفحه‌خوان می‌ماند.
+ *
+ * روی موبایل، بنر عریض فقط حدود ۲۰۰ پیکسل ارتفاع دارد و متن رویش جا
+ * نمی‌شود؛ پس در حالت ۲، متن زیر عکس می‌آید، نه روی آن.
+ */
+export default function HeroBanner({ banner }: { banner: Banner }) {
+  if (!banner.heroImage) return <DrawnBanner banner={banner} />;
+
+  // بنر طراحی‌شده (بدون متن روی آن) با ارتفاع خود عکس نشان داده می‌شود —
+  // متنش داخل عکس است و نباید بریده شود. ولی عکس محیطی زیر متن معمولاً ۴:۳
+  // یا ۳:۲ است و با ارتفاع خودش، بنری هزارپیکسلی می‌شد؛ پس در حالت متن‌دار
+  // در قاب عریض ثابت بریده می‌شود.
+  const picture = (
+    <picture>
+      {banner.heroImageMobile && <source media="(max-width: 639px)" srcSet={banner.heroImageMobile} />}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={banner.heroImage}
+        alt={banner.heroOverlay ? "" : `${banner.heroTitleTop} ${banner.heroTitleAccent}`}
+        fetchPriority="high"
+        className={
+          banner.heroOverlay
+            ? // عکس موبایل جدا، با نسبت خودش؛ وگرنه همان قاب عریض.
+              `block w-full object-cover sm:aspect-[16/9] lg:aspect-[12/5] ${
+                banner.heroImageMobile ? "h-auto" : "aspect-[16/9]"
+              }`
+            : "block h-auto w-full"
+        }
+      />
+    </picture>
+  );
+
+  if (!banner.heroOverlay) {
+    return (
+      <section className="px-3 pt-3 sm:px-4 sm:pt-4">
+        <h1 className="sr-only">
+          {banner.heroTitleTop} {banner.heroTitleAccent}
+        </h1>
+        {banner.heroLink ? (
+          <Link href={banner.heroLink} className="block overflow-hidden rounded-2xl">
+            {picture}
+          </Link>
+        ) : (
+          <div className="overflow-hidden rounded-2xl">{picture}</div>
+        )}
+      </section>
+    );
+  }
+
+  return (
+    <section className="px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="relative">
+        <div className="overflow-hidden rounded-2xl">{picture}</div>
+
+        {/* یک بلوک متن، نه دو نسخه: روی lg به بالا روی عکس می‌نشیند و زیر آن،
+            زیر عکس. دو نسخه یعنی دو <h1> برای موتور جستجو. */}
+        <div className="from-white/95 via-white/70 to-transparent px-2 pt-8 lg:absolute lg:inset-0 lg:flex lg:items-center lg:rounded-2xl lg:px-14 lg:pt-0 lg:ltr:bg-linear-to-r lg:rtl:bg-linear-to-l">
+          <BannerText banner={banner} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function BannerText({ banner, stats = false }: { banner: Banner; stats?: boolean }) {
+  return (
+    <div className="max-w-xl">
+      {banner.heroEyebrow && (
+        <p className="eyebrow-accent flex items-center gap-3">
+          <span className="h-px w-10 bg-accent" aria-hidden />
+          {banner.heroEyebrow}
+        </p>
+      )}
+      <h1 className="mt-5 text-[clamp(1.9rem,4.2vw,3.4rem)] font-black leading-[1.15] tracking-tight text-deep">
+        <span className="block">{banner.heroTitleTop}</span>
+        <span className="gradient-text block">{banner.heroTitleAccent}</span>
+      </h1>
+      {banner.heroLead && (
+        <p className="mt-5 max-w-lg text-[17px] leading-8 text-ink/70">{banner.heroLead}</p>
+      )}
+
+      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+        <Link
+          href={banner.heroPrimaryHref}
+          className={cn(buttonVariants({ variant: "accent" }), "rounded-full px-7 py-3.5 text-[15px]")}
+        >
+          {banner.heroPrimaryLabel}
+        </Link>
+        <Link
+          href={banner.heroSecondaryHref}
+          className={cn(
+            buttonVariants({ variant: "outline" }),
+            "rounded-full bg-surface/80 px-7 py-3.5 text-[15px] backdrop-blur",
+          )}
+        >
+          {banner.heroSecondaryLabel}
+        </Link>
+      </div>
+
+      {stats && banner.stats.length > 0 && (
+        <dl className="mt-10 grid max-w-md grid-cols-3 gap-6 border-t border-line pt-6">
+          {banner.stats.map((stat) => (
+            <div key={stat.label}>
+              <dt className="text-2xl font-black text-deep sm:text-3xl">{stat.value}</dt>
+              <dd className="mt-1 text-xs leading-5 text-muted">{stat.label}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  );
+}
+
+/** بنر بدون عکس — تا مدیر عکس بگذارد، صفحه اصلی خالی یا شکسته به نظر نرسد. */
+function DrawnBanner({ banner }: { banner: Banner }) {
+  return (
+    <section className="px-3 pt-3 sm:px-4 sm:pt-4">
+      <div className="relative overflow-hidden rounded-2xl border border-line bg-linear-to-bl from-accent-soft via-surface to-canvas">
+        <div className="absolute inset-0 blueprint-light opacity-70" aria-hidden />
+        <div
+          className="glow -top-24 end-[12%] h-96 w-96 opacity-25"
+          style={{ background: "var(--color-accent)" }}
+          aria-hidden
+        />
+
+        <div className="relative grid items-center gap-6 px-6 py-10 sm:px-10 lg:grid-cols-2 lg:px-14 lg:py-14">
+          <BannerText banner={banner} stats />
+          <ProductVisual
+            kind="floor-scrubbers"
+            variant="ride-on"
+            brush="cylindrical"
+            scale={1.12}
+            ratio="aspect-[4/3]"
+            label={banner.heroTitleTop}
+            className="hidden rounded-2xl lg:block"
+          />
+        </div>
+      </div>
+    </section>
+  );
+}

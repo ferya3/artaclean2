@@ -26,6 +26,11 @@ interface Props {
   /** تصویر واقعی محصول. اگر باشد، جای تصویر برداری را می‌گیرد. */
   src?: string;
   /**
+   * برازش عکس واقعی. cover قاب را پر می‌کند (کاشی دسته، عکس محیطی)؛ contain
+   * عکس بریده‌شده محصول روی زمینه سفید را کامل نشان می‌دهد و برش نمی‌زند.
+   */
+  fit?: "cover" | "contain";
+  /**
    * نوع برس. شکل ابزار کف را تعیین می‌کند — دیسکی، رولی یا اوربیتال.
    * تفاوت بین مدل‌های هم‌دسته از همین می‌آید، نه از یک واریانت تصادفی:
    * S500 دیسکی است و S700 رولی، پس باید متفاوت هم دیده شوند.
@@ -45,6 +50,7 @@ export default function ProductVisual({
   scale = 1,
   brush = "disc",
   src,
+  fit = "cover",
 }: Props) {
   const deep = tone === "deep";
   const s = Math.max(0.8, Math.min(1.15, scale));
@@ -59,7 +65,7 @@ export default function ProductVisual({
           src={src}
           alt={label ? `تصویر ${label}` : "تصویر دستگاه"}
           loading="lazy"
-          className={`h-full w-full object-cover ${deep ? "" : "bg-surface"}`}
+          className={`h-full w-full ${fit === "contain" ? "object-contain p-3" : "object-cover"} ${deep ? "" : "bg-surface"}`}
         />
       </div>
     );
@@ -84,7 +90,7 @@ export default function ProductVisual({
       {deep && (
         <div
           className="glow absolute -top-10 start-1/4 h-40 w-40 opacity-30"
-          style={{ background: "rgb(var(--c-accent))" }}
+          style={{ background: "var(--color-accent)" }}
         />
       )}
 
@@ -94,9 +100,10 @@ export default function ProductVisual({
         aria-hidden
       >
         <defs>
+          {/* رنگ از توکن‌ها می‌آید، نه عدد ثابت — با عوض شدن رنگ برند، تصویرها هم عوض می‌شوند. */}
           <linearGradient id="pv-accent" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="rgb(255 106 26)" />
-            <stop offset="100%" stopColor="rgb(226 74 8)" />
+            <stop offset="0%" style={{ stopColor: "var(--color-accent)" }} />
+            <stop offset="100%" style={{ stopColor: "var(--color-accent-2)" }} />
           </linearGradient>
         </defs>
 

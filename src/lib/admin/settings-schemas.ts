@@ -38,6 +38,20 @@ const site: SettingsSchema = {
       ],
     },
     {
+      title: "لوگو",
+      side: true,
+      fields: [
+        {
+          kind: "image",
+          name: "logo",
+          label: "لوگوی هدر",
+          emptyText: "بدون لوگو — نشان کوتاه و نام برند نوشته می‌شود",
+          hint: "لوگوی افقی با زمینه شفاف (PNG). در هدر حداکثر ۵۶ پیکسل ارتفاع می‌گیرد.",
+          wide: true,
+        },
+      ],
+    },
+    {
       title: "هویت",
       fields: [
         { kind: "text", name: "brandName", label: "نام برند" },
@@ -121,7 +135,38 @@ const home: SettingsSchema = {
     "همه متن‌های صفحه اصلی و انتخاب محصولات منتخب. چیدمان و انیمیشن در کد می‌ماند؛ متن و انتخاب اینجاست.",
   sections: [
     {
-      title: "هدر اصلی (Hero)",
+      title: "بنر",
+      hint: "بدون عکس، بنری از همین متن‌ها و تصویر برداری دستگاه ساخته می‌شود. با عکس، متن روی عکس می‌نشیند؛ اگر متن را داخل خود عکس طراحی کرده‌اید، «متن روی بنر» را خاموش کنید.",
+      fields: [
+        {
+          kind: "image",
+          name: "heroImage",
+          label: "عکس بنر (دسکتاپ)",
+          maxWidth: 2400,
+          emptyText: "بدون عکس — بنر ساخته‌شده نمایش داده می‌شود",
+          hint: "افقی و عریض؛ حدود ۲۴۰۰×۱۰۰۰ پیکسل. با «متن روی بنر» عکس در قاب عریض بریده می‌شود (سوژه را وسط بگذارید)؛ بدون آن، با ابعاد خود عکس نشان داده می‌شود.",
+          wide: true,
+        },
+        {
+          kind: "image",
+          name: "heroImageMobile",
+          label: "عکس بنر (موبایل، اختیاری)",
+          emptyText: "خالی — روی موبایل همان عکس دسکتاپ",
+          hint: "عمودی یا مربعی؛ حدود ۱۲۰۰×۱۵۰۰ پیکسل.",
+          wide: true,
+        },
+        { kind: "boolean", name: "heroOverlay", label: "متن و دکمه‌ها روی بنر نوشته شود" },
+        {
+          kind: "text",
+          name: "heroLink",
+          label: "لینک کل بنر (اختیاری)",
+          dir: "ltr",
+          hint: "فقط وقتی متن روی بنر خاموش است استفاده می‌شود؛ مثلاً /products.",
+        },
+      ],
+    },
+    {
+      title: "متن بنر",
       fields: [
         { kind: "text", name: "heroEyebrow", label: "برچسب بالای تیتر" },
         { kind: "text", name: "heroTitleTop", label: "تیتر — سطر اول" },
@@ -155,19 +200,40 @@ const home: SettingsSchema = {
       ],
     },
     {
-      title: "پلاک‌های شناور تصویر",
+      title: "نوار مزایا",
+      hint: "چهار ستون کوتاه زیر بنر.",
       fields: [
-        { kind: "text", name: "badgeOneValue", label: "پلاک اول — مقدار", dir: "ltr" },
-        { kind: "text", name: "badgeOneLabel", label: "پلاک اول — عنوان" },
-        { kind: "text", name: "badgeTwoValue", label: "پلاک دوم — مقدار", dir: "ltr" },
-        { kind: "text", name: "badgeTwoLabel", label: "پلاک دوم — عنوان" },
-        { kind: "text", name: "heroCaption", label: "نوشته زیر تصویر", wide: true },
+        {
+          kind: "repeater",
+          name: "highlights",
+          label: "ستون‌ها",
+          itemLabel: "ستون",
+          titleField: "title",
+          fields: [
+            { kind: "select", name: "icon", label: "آیکون", source: { enumKey: "highlightIcon" } },
+            { kind: "text", name: "title", label: "عنوان" },
+            { kind: "textarea", name: "body", label: "متن", rows: 2, wide: true },
+          ],
+        },
+      ],
+    },
+    {
+      title: "برندها و ردیف دسته‌ها",
+      fields: [
+        { kind: "text", name: "brandsTitle", label: "عنوان بخش برندها", wide: true },
+        {
+          kind: "refs",
+          name: "rowCategories",
+          label: "دسته‌هایی که ردیف می‌گیرند",
+          source: { collection: "categories" },
+          hint: "هر دسته یک ردیف: عکس دسته و پنج محصول اولش. خالی بگذارید تا سه دسته اولِ دارای محصول خودکار نمایش داده شوند.",
+          wide: true,
+        },
       ],
     },
     {
       title: "بخش دسته‌بندی‌ها",
       fields: [
-        { kind: "text", name: "brandsLabel", label: "متن نوار برندها", wide: true },
         { kind: "text", name: "categoriesEyebrow", label: "برچسب" },
         { kind: "text", name: "categoriesTitle", label: "عنوان" },
         { kind: "textarea", name: "categoriesLead", label: "توضیح", rows: 2, wide: true },

@@ -20,6 +20,7 @@ import {
   surfaceLabels,
 } from "@/lib/data/taxonomy";
 import { articleKindLabels } from "@/lib/data/knowledge";
+import { HIGHLIGHT_ICON_OPTIONS } from "@/lib/highlight-icons";
 import { navSettings } from "@/lib/site";
 
 /**
@@ -68,6 +69,8 @@ function enumOptions(key: EnumKey): Option[] {
         { value: "brushType", label: "نوع برس" },
         { value: "brand", label: "برند" },
       ];
+    case "highlightIcon":
+      return HIGHLIGHT_ICON_OPTIONS;
     case "megaKey":
       return [
         { value: "products", label: "محصولات" },

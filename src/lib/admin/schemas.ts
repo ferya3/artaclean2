@@ -349,6 +349,19 @@ const categories: CollectionSchema = {
       ],
     },
     {
+      title: "عکس دسته",
+      side: true,
+      fields: [
+        {
+          kind: "image",
+          name: "image",
+          label: "عکس",
+          hint: "کاشی بزرگ ردیف این دسته در صفحه اصلی. عکس عمودی یا مربعی از دستگاه در حال کار بهترین نتیجه را می‌دهد؛ عنوان دسته روی بالای عکس نوشته می‌شود.",
+          wide: true,
+        },
+      ],
+    },
+    {
       title: "فیلترها",
       hint: "فقط فیلترهایی را فعال کنید که برای این دسته معنا دارند؛ ستون فیلتر خالی بدتر از نبودنش است.",
       side: true,
@@ -386,6 +399,20 @@ const brands: CollectionSchema = {
         { kind: "text", name: "country", label: "کشور" },
         { kind: "number", name: "since", label: "سال تأسیس" },
         { kind: "textarea", name: "blurb", label: "توضیح", rows: 4, wide: true },
+      ],
+    },
+    {
+      title: "لوگو",
+      side: true,
+      fields: [
+        {
+          kind: "image",
+          name: "logo",
+          label: "لوگوی برند",
+          emptyText: "بدون لوگو — نام برند نوشته می‌شود",
+          hint: "PNG با زمینه شفاف بهترین است. لوگو در کادر خودش جا می‌شود و برش نمی‌خورد.",
+          wide: true,
+        },
       ],
     },
   ],
