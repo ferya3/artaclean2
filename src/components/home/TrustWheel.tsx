@@ -84,7 +84,8 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
       ref={rootRef}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="grid grid-cols-[1.15fr_1fr] overflow-hidden rounded-[2rem] border border-line"
+      // پانل آبی ۴۳٪ (۲۰٪ باریک‌تر از نسخه‌ی اول) تا جای نوشته بیشتر بماند.
+      className="grid grid-cols-[43%_57%] overflow-hidden rounded-[2rem] border border-line"
     >
       {/* چرخ عنوان‌ها */}
       <div className="relative h-[21rem] bg-accent">
@@ -112,7 +113,10 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
                 }}
                 aria-hidden={i >= len ? true : undefined}
               >
-                <div className="mx-2.5 flex h-full flex-1 items-center justify-center">
+                {/* بدون قاب دور عنوان، راست‌چین: پانل باریک است و قاب جای متن را
+                    می‌گرفت. عنوان فعال سفید و پررنگ، بقیه کم‌رنگ؛ عنوان بلند
+                    دو خط می‌شود. */}
+                <div className="flex h-full flex-1 items-center justify-start ps-4 pe-2">
                   <button
                     type="button"
                     role="tab"
@@ -120,12 +124,19 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
                     tabIndex={active && i < len ? 0 : -1}
                     onClick={() => select(i)}
                     className={cn(
-                      "flex max-w-full items-center gap-1.5 rounded-full border px-3 py-2.5 transition-colors duration-500",
-                      active ? "border-white bg-white text-accent" : "border-white/25 text-white/65",
+                      "flex max-w-full items-center gap-2 text-start transition-colors duration-500",
+                      active ? "text-white" : "text-white/55",
                     )}
                   >
-                    <Icon className="size-4 shrink-0" strokeWidth={1.8} aria-hidden />
-                    <span className="truncate text-[12px] font-semibold">{item.title}</span>
+                    <Icon className="size-4 shrink-0" strokeWidth={active ? 2.2 : 1.8} aria-hidden />
+                    <span
+                      className={cn(
+                        "line-clamp-2 text-[12.5px] leading-[1.4]",
+                        active ? "font-extrabold" : "font-semibold",
+                      )}
+                    >
+                      {item.title}
+                    </span>
                   </button>
                 </div>
               </div>
