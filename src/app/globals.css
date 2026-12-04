@@ -385,3 +385,22 @@
     font-size: 16px;
   }
 }
+
+/*
+ * کارت دورو دسته‌ها (ReadingMorphCard) روی موبایل — ۶۰٪ ارتفاع نسخه اصلی.
+ * خط سایت به‌جای Geist؛ پشت کارت فشرده‌تر تا قاب عکس بالای آن جا بماند:
+ * توضیح دوخطی و دکمه کنار آمار، نه در ردیف جدا (قاعده خود کامپوننت در
+ * عرض کمتر از ۳۸۰ پیکسل دکمه را تمام‌عرض می‌کند). انتخابگر دوکلاسه است تا
+ * بر <style> خود کامپوننت غلبه کند.
+ */
+.rmc-card.cat-morph {
+  --rmc-font: var(--font-sans);
+}
+.rmc-card.cat-morph .rmc-syn {
+  -webkit-line-clamp: 2;
+}
+.rmc-card.cat-morph .rmc-ghost-b .rmc-gbtn {
+  flex: none;
+  height: 38px;
+  margin-inline-start: auto;
+}

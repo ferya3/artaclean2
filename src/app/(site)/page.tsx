@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import QuickAdvisor from "@/components/advisor/QuickAdvisor";
 import BrandStrip from "@/components/home/BrandStrip";
+import CategoryMorphRail, { type CategoryMorphItem } from "@/components/home/CategoryMorphRail";
 import CategoryRow from "@/components/home/CategoryRow";
 import HeroBanner from "@/components/home/HeroBanner";
 import Highlights from "@/components/home/Highlights";
@@ -25,6 +26,7 @@ import {
 } from "@/lib/content";
 import { articleKindLabels } from "@/lib/data/knowledge";
 import { homeSettings } from "@/lib/site";
+import { stockScenes } from "@/lib/category-stock";
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -65,6 +67,35 @@ export default function HomePage() {
     }))
     .filter((row) => row.products.length > 0)
     .slice(0, chosen.length ? undefined : 3);
+
+  // کارت‌های دورو دسته روی موبایل: آمار و عکس‌ها. عکس‌ها به ترتیب: عکس دسته
+  // از پنل، عکس محصولات همان دسته، بعد عکس پیش‌فرض — حداکثر چهار.
+  const dash = (n: number) => (n > 0 ? fa(n) : "—");
+  const morphItems: CategoryMorphItem[] = categories.map((c) => {
+    const items = all.filter((p) => p.category === c.slug);
+    const uploaded = [c.image, ...items.map((p) => p.image)].filter((src): src is string => Boolean(src));
+    const scenes = [
+      ...uploaded.map((src) => ({ src, alt: c.name })),
+      ...stockScenes(c.slug),
+    ].slice(0, 4);
+    return {
+      slug: c.slug,
+      name: c.name,
+      latin: c.latin,
+      blurb: c.blurb,
+      stats: [
+        { value: dash(items.length), label: "مدل" },
+        { value: dash(new Set(items.map((p) => p.brand)).size), label: "برند" },
+        {
+          value: dash(new Set(items.flatMap((p) => p.applications.map((a) => a.industry))).size),
+          label: "صنعت",
+          restOnly: true,
+        },
+        { value: "رایگان", label: "مشاوره", restOnly: true },
+      ],
+      scenes,
+    };
+  });
 
   return (
     // فقط موبایل: بنر، بعد مشاور انتخاب، بعد دسته‌بندی — بقیه به ترتیب کد.
@@ -114,7 +145,15 @@ export default function HomePage() {
               </Link>
             }
           />
-          <Carousel label={home.categoriesTitle} item="[&>*]:w-[40%] sm:[&>*]:w-[28%]">
+          {/* موبایل: کارت‌های دورو؛ از sm به بالا همان کاروسل قبلی. */}
+          <div className="sm:hidden">
+            <CategoryMorphRail items={morphItems} />
+          </div>
+          <Carousel
+            label={home.categoriesTitle}
+            item="[&>*]:w-[40%] sm:[&>*]:w-[28%]"
+            className="max-sm:hidden"
+          >
             {categories.map((c) => (
               <Link
                 key={c.slug}
