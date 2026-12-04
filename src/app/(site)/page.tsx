@@ -216,8 +216,9 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* ══════════════════════════════════ 05 — راهکار بر اساس صنعت */}
-      <section className="section-deep grain py-12 lg:py-20">
+      {/* ══════════════════════════════════ 05 — راهکار بر اساس صنعت
+          روی موبایل درست زیر محصولات منتخب (order هم‌ارزش، بعدش در کد). */}
+      <section className="section-deep grain py-12 max-sm:-order-1 lg:py-20">
         <div
           className="glow -top-16 end-[15%] h-80 w-80 opacity-20"
           style={{ background: "var(--color-accent)" }}

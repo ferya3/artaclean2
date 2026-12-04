@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import MobileHeroFrame from "@/components/home/MobileHeroFrame";
 import ProductVisual from "@/components/ui/ProductVisual";
+import { HERO_STOCK } from "@/lib/category-stock";
 import { buttonVariants } from "@/components/ui/button";
 import type { HomeSettings } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -53,47 +54,39 @@ export default function HeroBanner({ banner }: { banner: Banner }) {
 /**
  * بنر موبایل: قاب ۸ به ۵ (حدود ۲۲۴ پیکسل روی گوشی)، تیتر و یک دکمه.
  *
- * تا سه عکس از پنل («عکس ۱/۲/۳ بنر موبایل») که پشت سر هم عوض می‌شوند؛
- * هیچ‌کدام نباشد، عکس دسکتاپ؛ آن هم نباشد، تصویر برداری دستگاه روی زمینه
- * سرمه‌ای. سایه تیره سمت متن، تیتر سفید را روی هر عکسی خوانا نگه می‌دارد.
+ * همیشه سه عکس که پشت سر هم عوض می‌شوند: اول عکس‌های «عکس ۱/۲/۳ بنر
+ * موبایل» از پنل، بعد عکس دسکتاپ، و جای خالی با عکس‌های پیش‌فرض سایت
+ * (HERO_STOCK) پر می‌شود. سایه تیره سمت متن، تیتر سفید را روی هر عکسی
+ * خوانا نگه می‌دارد.
  *
  * «متن روی بنر» خاموش باشد (متن داخل خود عکس‌هاست): بدون تیتر و سایه، و
- * کل قاب لینک می‌شود. عکس‌ها را ۱۲۰۰×۷۵۰ بگذارید تا بریده نشوند.
+ * کل قاب لینک می‌شود و فقط عکس‌های خود مدیر می‌آیند — عکس پیش‌فرض بی‌متن
+ * کنار بنرهای متن‌دار او معنا ندارد. عکس‌ها را ۱۲۰۰×۷۵۰ بگذارید تا بریده
+ * نشوند.
  */
 function MobileHero({ banner }: { banner: Banner }) {
   const title = `${banner.heroTitleTop} ${banner.heroTitleAccent}`;
   const mobile = [banner.heroImageMobile, banner.heroImageMobile2, banner.heroImageMobile3].filter(Boolean);
-  const images = mobile.length ? mobile : banner.heroImage ? [banner.heroImage] : [];
+  const own = mobile.length ? mobile : banner.heroImage ? [banner.heroImage] : [];
 
-  if (images.length && !banner.heroOverlay) {
+  if (own.length && !banner.heroOverlay) {
     return (
       <section className="px-3 pt-3 sm:hidden">
         <h1 className="sr-only">{title}</h1>
-        <MobileHeroFrame images={images} alt={title} link={banner.heroLink || undefined} />
+        <MobileHeroFrame images={own} alt={title} link={banner.heroLink || undefined} />
       </section>
     );
   }
 
+  // همیشه سه عکس: عکس‌های مدیر (موبایل، بعد دسکتاپ) و بعد پیش‌فرض‌ها.
+  const images = [...new Set([...mobile, banner.heroImage, ...HERO_STOCK].filter(Boolean))].slice(0, 3);
+
   return (
     <section className="px-3 pt-3 sm:hidden">
       <MobileHeroFrame images={images} alt={title}>
-        {images.length === 0 && (
-          <ProductVisual
-            kind="floor-scrubbers"
-            variant="ride-on"
-            brush="cylindrical"
-            tone="deep"
-            ratio="h-full"
-            label={banner.heroTitleTop}
-            className="absolute! inset-y-0 -end-[20%] -z-20 w-[85%]"
-          />
-        )}
         {/* سایه از سمت متن: تیتر سفید روی عکس روشن هم خوانا بماند. */}
         <span
-          className={cn(
-            "absolute inset-0 -z-10 ltr:bg-linear-to-r rtl:bg-linear-to-l",
-            images.length ? "from-black/75 via-black/45 to-black/5" : "from-deep via-deep/85 to-transparent",
-          )}
+          className="absolute inset-0 -z-10 from-black/75 via-black/45 to-black/5 ltr:bg-linear-to-r rtl:bg-linear-to-l"
           aria-hidden
         />
 

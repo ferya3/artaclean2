@@ -44,6 +44,13 @@ const BY_CATEGORY: Record<string, StockScene[]> = {
   accessories: [GLOVES, WIPING],
 };
 
+/**
+ * عکس‌های پیش‌فرض بنر موبایل: بنر همیشه سه عکس دارد و جای خالی آن‌هایی که
+ * مدیر نگذاشته با این‌ها پر می‌شود.
+ */
+// انبار اول: عکس لابی، عکس اول کادر اسکرابر درست زیر بنر هم هست.
+export const HERO_STOCK: string[] = [WAREHOUSE.src, FACTORY.src, LOBBY.src];
+
 /** دسته‌ای که بعداً در پنل اضافه شود و عکس نداشته باشد. */
 const FALLBACK: StockScene[] = [LOBBY, WAREHOUSE, WIPING];
 
