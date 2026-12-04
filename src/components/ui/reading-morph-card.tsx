@@ -33,7 +33,12 @@ import * as React from "react"
  *   RTL the carousel slides, arrows and arrow keys run right-to-left;
  * - negative letter-spacing is dropped in RTL — it breaks Arabic-script joins;
  * - `labels` for the accessible names, `loading` for the scene images,
- *   `titleSize` for the title's [dark, light] font sizes (long titles).
+ *   `titleSize` for the title's [dark, light] font sizes (long titles);
+ * - `restTitle="bottom"` sets the dark face's title just above the stats,
+ *   `restButton={false}` keeps the button off the dark face (it fades in on
+ *   the light one), `omega` sets the spring speed. With equal title sizes
+ *   the title's font size is never touched mid-flight, so its text is not
+ *   re-shaped every frame (costly for Arabic-script text on phones).
  */
 
 export interface ReadingStat {
@@ -80,6 +85,12 @@ export interface ReadingMorphCardProps {
   loading?: "eager" | "lazy"
   /** Title font size in px on the [dark, light] face. */
   titleSize?: [number, number]
+  /** Where the title sits on the dark face. */
+  restTitle?: "top" | "bottom"
+  /** Show the button on the dark face; false = it fades in on the light face only. */
+  restButton?: boolean
+  /** Spring stiffness (rad/s); higher is faster. */
+  omega?: number
   className?: string
 }
 
@@ -207,6 +218,8 @@ const css =
   ".rmc-btn>.rmc-solid{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,#f6f6f5 0%,#dedede 100%);box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.06)}" +
   ".rmc-btn>.rmc-bl{position:absolute;inset:0;display:grid;place-items:center}.rmc-btn>.rmc-bl-l{color:#fbfaf8}.rmc-btn>.rmc-bl-d{color:#151517}" +
   ".rmc-btn:focus-visible,.rmc-arrow:focus-visible,.rmc-dot:focus-visible{outline:2px solid #e2763f;outline-offset:2px}" +
+  ".rmc-ghost-a-bottom .rmc-head{margin-top:auto}.rmc-ghost-a-bottom .rmc-gstats{margin-top:14px}" +
+  ".rmc-card-bottom .rmc-scrim{background:linear-gradient(180deg,rgba(10,12,14,.2) 0%,rgba(10,12,14,0) 28%,rgba(8,10,12,.5) 58%,rgba(8,10,12,.86) 100%)}" +
   ".rmc-btnshadow{position:absolute;left:0;top:0;border-radius:999px;pointer-events:none;box-shadow:0 10px 22px -8px rgba(0,0,0,.35);z-index:2}" +
   // Narrow cards: stats size to their content, and the light face puts the button on its own row.
   "@container (max-width:340px){.rmc-ghost-a .rmc-gstats{grid-template-columns:repeat(4,auto);justify-content:space-between}.rmc-ghost-a .rmc-gstat{padding-block:0;padding-inline:10px 0}}" +
@@ -246,6 +259,9 @@ export default function ReadingMorphCard({
   labels: labelsProp,
   loading = "eager",
   titleSize = [25, 29],
+  restTitle = "top",
+  restButton = true,
+  omega = OMEGA,
   className,
 }: ReadingMorphCardProps) {
   const [titleRest, titleOpen] = titleSize
@@ -325,7 +341,7 @@ export default function ReadingMorphCard({
     if (L.title) {
       place(L.title, t)
       L.title.style.width = t.w + 1 + "px"
-      L.title.style.fontSize = lerp(titleRest, titleOpen, mt) + "px"
+      if (titleRest !== titleOpen) L.title.style.fontSize = lerp(titleRest, titleOpen, mt) + "px"
       ink(L.title, t, fb)
     }
     const a = at(g.author, mt)
@@ -336,16 +352,20 @@ export default function ReadingMorphCard({
     }
     const b = at(g.btn, mb)
     const cut = inkCut(b.y, b.h, fb)
+    // Without a dark-face button it waits in its light-face place and fades in last.
+    const bo = restButton ? 1 : seg(m, 0.6, 1)
     if (L.btn) {
       place(L.btn, b)
       L.btn.style.width = b.w + "px"
       L.btn.style.height = b.h + "px"
+      L.btn.style.opacity = String(bo)
+      L.btn.style.pointerEvents = bo > 0.6 ? "auto" : "none"
     }
     if (L.btnShadow) {
       place(L.btnShadow, b)
       L.btnShadow.style.width = b.w + "px"
       L.btnShadow.style.height = b.h + "px"
-      L.btnShadow.style.opacity = String(cut[1] / Math.max(b.h, 1))
+      L.btnShadow.style.opacity = String((cut[1] / Math.max(b.h, 1)) * bo)
     }
     const top = "inset(0 0 " + cut[0] + "px 0)"
     const bottom = "inset(" + cut[1] + "px 0 0 0)"
@@ -375,7 +395,7 @@ export default function ReadingMorphCard({
       L.syn.style.width = g.synopsis.w + "px"
       L.syn.style.opacity = String(syn)
     }
-  }, [n, stats, titleRest, titleOpen])
+  }, [n, stats, titleRest, titleOpen, restButton])
 
   // ---- measure both ghost faces ---------------------------------------------
   const measure = React.useCallback(() => {
@@ -409,13 +429,13 @@ export default function ReadingMorphCard({
       frame: [{ x: -1, y: -1, w: cr.width + 2, h: cr.height + 2 }, r(q(B, ".rmc-gframe"))],
       title: [r(q(A, ".rmc-t")), r(q(B, ".rmc-t"))],
       author: [r(q(A, ".rmc-a")), r(q(B, ".rmc-a"))],
-      btn: [r(q(A, ".rmc-gbtn")), r(q(B, ".rmc-gbtn"))],
+      btn: [r(q(restButton ? A : B, ".rmc-gbtn")), r(q(B, ".rmc-gbtn"))],
       stats: pairs,
       dividers,
       synopsis: r(q(B, ".rmc-syn")),
     }
     draw()
-  }, [draw, stats])
+  }, [draw, stats, restButton])
 
   // ---- spring loop ------------------------------------------------------------
   const kick = React.useCallback(() => {
@@ -429,9 +449,9 @@ export default function ReadingMorphCard({
       if (st.reduced) {
         st.m = tg.m; st.mv = 0; st.s = tg.s; st.sv = 0
       } else {
-        const mm = springStep(st.m, st.mv, tg.m, OMEGA, dt)
+        const mm = springStep(st.m, st.mv, tg.m, omega, dt)
         st.m = mm[0]; st.mv = mm[1]
-        const ss = springStep(st.s, st.sv, tg.s, 7.5, dt)
+        const ss = springStep(st.s, st.sv, tg.s, omega * 1.25, dt)
         st.s = ss[0]; st.sv = ss[1]
       }
       const settled =
@@ -443,7 +463,7 @@ export default function ReadingMorphCard({
       st.raf = settled ? 0 : requestAnimationFrame(step)
     }
     st.raf = requestAnimationFrame(step)
-  }, [draw])
+  }, [draw, omega])
 
   React.useEffect(() => {
     target.current.m = isOpen ? 1 : 0
@@ -527,7 +547,7 @@ export default function ReadingMorphCard({
   return (
     <div
       ref={cardRef}
-      className={"rmc-card" + (className ? " " + className : "")}
+      className={"rmc-card" + (restTitle === "bottom" ? " rmc-card-bottom" : "") + (className ? " " + className : "")}
       style={{ width, height }}
       tabIndex={0}
       role="group"
@@ -560,13 +580,13 @@ export default function ReadingMorphCard({
       {fontHref ? <link rel="stylesheet" href={fontHref} /> : null}
 
       {/* Ghost faces: laid out for real, never shown, measured for the morph. */}
-      <div ref={ghostA} className="rmc-ghost rmc-ghost-a" aria-hidden="true">
+      <div ref={ghostA} className={"rmc-ghost rmc-ghost-a" + (restTitle === "bottom" ? " rmc-ghost-a-bottom" : "")} aria-hidden="true">
         <div className="rmc-head">
           <div className="rmc-headtxt">
             <span className="rmc-t" style={{ fontSize: titleRest }}>{title}</span>
             <span className="rmc-a">{author}</span>
           </div>
-          <span className="rmc-gbtn">{resumeLabel}</span>
+          {restButton ? <span className="rmc-gbtn">{resumeLabel}</span> : null}
         </div>
         <div className="rmc-gstats">
           {stats.map((s, i) => (
@@ -636,7 +656,11 @@ export default function ReadingMorphCard({
         </div>
       </div>
 
-      <div className="rmc-live rmc-ink" ref={(el) => { L.title = el }} style={{ zIndex: 2 }}>
+      <div
+        className="rmc-live rmc-ink"
+        ref={(el) => { L.title = el }}
+        style={{ zIndex: 2, fontSize: titleRest === titleOpen ? titleRest : undefined }}
+      >
         <span className="rmc-inkl"><span className="rmc-t" style={{ fontSize: "inherit" }}>{title}</span></span>
         <span className="rmc-inkd" aria-hidden="true"><span className="rmc-t" style={{ fontSize: "inherit" }}>{title}</span></span>
       </div>
@@ -659,6 +683,8 @@ export default function ReadingMorphCard({
         type="button"
         className="rmc-btn"
         ref={(el) => { L.btn = el }}
+        tabIndex={!restButton && !isOpen ? -1 : undefined}
+        aria-hidden={!restButton && !isOpen ? true : undefined}
         onClick={() => { if (onResume) onResume() }}
         onPointerUp={stop}
       >

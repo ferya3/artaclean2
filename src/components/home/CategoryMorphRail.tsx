@@ -26,7 +26,10 @@ const LABELS = {
  * رو: عکس تمام‌قد دسته با نام و آمار. با لمس: عکس در قابی کوچک‌تر می‌نشیند
  * و کاروسل عکس‌های دسته می‌شود، توضیح و دکمه «مشاهده محصولات» زیرش.
  * ارتفاع ۶۰٪ نسخه اصلی (۳۲۶ به‌جای ۵۴۴ پیکسل) تا یک کارت کل صفحه گوشی را
- * نگیرد. فشردگی رو و پشت کارت (توضیح دوخطی، دکمه کنار آمار) در
+ * نگیرد. روی رو، نام دسته پایین و درست بالای آمار است و دکمه فقط پشت کارت
+ * می‌آید. برای سرعت روی گوشی: فنر تندتر (omega=11)، اندازه تیتر ثابت (متن
+ * فارسی هر فریم دوباره چیده نمی‌شود) و بدون blur پشت دکمه و فلش‌ها
+ * (globals.css). فشردگی رو و پشت کارت (توضیح دوخطی، دکمه کنار آمار) در
  * globals.css زیر `.cat-morph` است.
  */
 export default function CategoryMorphRail({ items }: { items: CategoryMorphItem[] }) {
@@ -53,7 +56,10 @@ export default function CategoryMorphRail({ items }: { items: CategoryMorphItem[
             fontHref={null}
             labels={LABELS}
             loading="lazy"
-            titleSize={[19, 22]}
+            titleSize={[21, 21]}
+            restTitle="bottom"
+            restButton={false}
+            omega={11}
           />
         </div>
       ))}

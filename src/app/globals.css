@@ -399,6 +399,16 @@
 .rmc-card.cat-morph .rmc-syn {
   -webkit-line-clamp: 2;
 }
+/* blur پشت فلش‌ها و دکمه روی GPU گوشی گران است و در هر فریم انیمیشن
+   دوباره حساب می‌شود؛ پس‌زمینه نیمه‌شفاف ساده همان کار را می‌کند. */
+.rmc-card.cat-morph .rmc-arrow,
+.rmc-card.cat-morph .rmc-glass {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.rmc-card.cat-morph .rmc-arrow {
+  background: rgb(20 20 24 / 0.45);
+}
 .rmc-card.cat-morph .rmc-ghost-b .rmc-gbtn {
   flex: none;
   height: 38px;
