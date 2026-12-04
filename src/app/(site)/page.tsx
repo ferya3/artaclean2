@@ -67,9 +67,13 @@ export default function HomePage() {
     .slice(0, chosen.length ? undefined : 3);
 
   return (
-    <>
+    // فقط موبایل: بنر، بعد مشاور انتخاب، بعد دسته‌بندی — بقیه به ترتیب کد.
+    // با order در یک ستون flex؛ دسکتاپ اصلاً flex نیست و ترتیبش دست نمی‌خورد.
+    <div className="max-sm:flex max-sm:flex-col">
       {/* ══════════════════════════ ۰۱ — بنر، نوار مزایا، برندها */}
-      <HeroBanner banner={home} />
+      <div className="max-sm:-order-3">
+        <HeroBanner banner={home} />
+      </div>
       <Highlights items={home.highlights} />
       <BrandStrip title={home.brandsTitle} brands={brands} />
 
@@ -85,7 +89,7 @@ export default function HomePage() {
       )}
 
       {/* ══════════════════════════════════════ ۰۳ — مشاور انتخاب دستگاه */}
-      <div className="shell pt-10 lg:pt-16">
+      <div className="shell pt-10 max-sm:-order-2 max-sm:pt-4 lg:pt-16">
         <Reveal>
           <QuickAdvisor />
         </Reveal>
@@ -98,7 +102,7 @@ export default function HomePage() {
       */}
 
       {/* ══════════════════════════════════════ 03 — دسته‌بندی محصولات */}
-      <section className="shell py-12 lg:py-20">
+      <section className="shell py-12 max-sm:-order-1 max-sm:pb-8 max-sm:pt-10 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.categoriesEyebrow}
@@ -366,6 +370,6 @@ export default function HomePage() {
           </Reveal>
         </div>
       </section>
-    </>
+    </div>
   );
 }
