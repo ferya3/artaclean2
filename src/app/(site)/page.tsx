@@ -96,11 +96,12 @@ export default function HomePage() {
   });
 
   return (
-    // فقط موبایل: بنر، بعد مشاور انتخاب، بعد دسته‌بندی — بقیه به ترتیب کد.
-    // با order در یک ستون flex؛ دسکتاپ اصلاً flex نیست و ترتیبش دست نمی‌خورد.
+    // فقط موبایل، با order در یک ستون flex: بنر (−۹)، مشاور انتخاب (−۸)،
+    // دسته‌بندی (−۷)، محصولات منتخب (−۶)، چرا ما (−۵)، خدمات (−۴)، راهکارها
+    // (−۳)، بعد بقیه به ترتیب کد. دسکتاپ اصلاً flex نیست و ترتیبش دست نمی‌خورد.
     <div className="max-sm:flex max-sm:flex-col">
       {/* ══════════════════════════ ۰۱ — بنر، نوار مزایا، برندها */}
-      <div className="max-sm:-order-3">
+      <div className="max-sm:-order-9">
         <HeroBanner banner={home} />
       </div>
       <Highlights items={home.highlights} />
@@ -118,7 +119,7 @@ export default function HomePage() {
       )}
 
       {/* ══════════════════════════════════════ ۰۳ — مشاور انتخاب دستگاه */}
-      <div className="shell pt-10 max-sm:-order-2 max-sm:pt-4 lg:pt-16">
+      <div className="shell pt-10 max-sm:-order-8 max-sm:pt-4 lg:pt-16">
         <Reveal>
           <QuickAdvisor />
         </Reveal>
@@ -131,7 +132,7 @@ export default function HomePage() {
       */}
 
       {/* ══════════════════════════════════════ 03 — دسته‌بندی محصولات */}
-      <section className="shell py-12 max-sm:-order-1 max-sm:pb-8 max-sm:pt-10 lg:py-20">
+      <section className="shell py-12 max-sm:-order-7 max-sm:pb-8 max-sm:pt-10 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.categoriesEyebrow}
@@ -180,9 +181,9 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════ 04 — محصولات منتخب
-          روی موبایل درست زیر دسته‌بندی (order هم‌ارزش با آن، بعدش در کد). */}
+          روی موبایل درست زیر دسته‌بندی. */}
       {/* کارت‌های کناری کاروسل موبایل تا لبه صفحه بیرون می‌زنند؛ بُرش روی خود بخش است. */}
-      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:overflow-hidden max-sm:py-10 lg:py-20">
+      <section className="border-y border-line bg-surface py-12 max-sm:-order-6 max-sm:overflow-hidden max-sm:py-10 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -217,8 +218,8 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════ 05 — راهکار بر اساس صنعت
-          روی موبایل درست زیر محصولات منتخب (order هم‌ارزش، بعدش در کد). */}
-      <section className="section-deep grain py-12 max-sm:-order-1 lg:py-20">
+          روی موبایل زیر «خدمات». */}
+      <section className="section-deep grain py-12 max-sm:-order-3 lg:py-20">
         <div
           className="glow -top-16 end-[15%] h-80 w-80 opacity-20"
           style={{ background: "var(--color-accent)" }}
@@ -264,7 +265,7 @@ export default function HomePage() {
       <ProcessScroll />
 
       {/* ══════════════════════════════════════════════ 07 — چرا ما */}
-      <section className="shell py-12 lg:py-20">
+      <section className="shell py-12 max-sm:-order-5 lg:py-20">
         <Reveal>
           <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
           <Rail item="[&>*]:w-[72%] sm:[&>*]:w-[40%]" desktop="lg:grid-cols-5">
@@ -319,7 +320,7 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════════ 08 — خدمات */}
-      <section className="shell py-12 lg:py-20">
+      <section className="shell py-12 max-sm:-order-4 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.servicesEyebrow}
