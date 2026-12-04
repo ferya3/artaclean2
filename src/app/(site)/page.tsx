@@ -51,7 +51,6 @@ export default function HomePage() {
     .map(toCardData);
 
   const brandNames = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
-  const categoryNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
 
   // ردیف دسته‌ها: یا همان‌هایی که مدیر انتخاب کرده، به همان ترتیب؛ یا اگر
   // چیزی انتخاب نشده، سه دسته اولی که محصول دارند. دسته بی‌محصول هرگز ردیف
@@ -182,7 +181,8 @@ export default function HomePage() {
 
       {/* ══════════════════════════════════════ 04 — محصولات منتخب
           روی موبایل درست زیر دسته‌بندی (order هم‌ارزش با آن، بعدش در کد). */}
-      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:py-10 lg:py-20">
+      {/* روی گوشی بخش تیره است، مثل «چرا سفال؟»؛ قاب نیمه‌شفاف کاروسل روی همین زمینه. */}
+      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:overflow-hidden max-sm:border-0 max-sm:bg-[#0d1524] max-sm:py-10 max-sm:text-white max-sm:[&_.text-muted]:text-white/60 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -198,7 +198,7 @@ export default function HomePage() {
             {/* گوشی: کاروسل coverflow در قاب تیره (سبک «چرا سفال؟» کیان‌بهساز).
                 تبلت: کاشی فشرده. دسکتاپ: کارت کامل با مشخصات. */}
             <div className="sm:hidden">
-              <FeaturedCoverflow products={featured} categoryNames={categoryNames} brandNames={brandNames} />
+              <FeaturedCoverflow products={featured} brandNames={brandNames} />
             </div>
             <Rail item="[&>*]:w-[46%] sm:[&>*]:w-[31%]" className="max-sm:hidden lg:hidden">
               {featured.map((p) => (

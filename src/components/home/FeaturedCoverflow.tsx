@@ -1,5 +1,19 @@
 "use client";
 
+import {
+  Bot,
+  Brush,
+  CloudFog,
+  Disc3,
+  Droplets,
+  FlaskConical,
+  Sofa,
+  Sparkles,
+  SprayCan,
+  Wind,
+  Wrench,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -10,194 +24,237 @@ import type { ProductCardData } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 /**
- * محصولات منتخب روی موبایل — کاروسل coverflow، به سبک بخش «چرا سفال؟».
+ * محصولات منتخب روی موبایل — همان کاروسل «چرا سفال؟» سایت کیان‌بهساز
+ * (resources/js/alpine/feature-carousel.js در ریپوی kian).
  *
- * داخل یک قاب گرد تیره: عکس مربعی وسط با قاب سفید، کارت‌های دو طرف با
- * پرسپکتیو چرخیده، کوچک‌تر و تیره و خاکستری که از لبه پیدا هستند. زیر عکس،
- * مشخصات همان کارتِ وسط (نام، برند و مدل، توضیح کوتاه، مهم‌ترین عدد) و با
- * عوض شدن کارت، نرم عوض می‌شود.
+ * کارت‌ها ردیف نیستند، دسته‌اند: همه روی هم در یک خانه‌ی مربعی. کارت فعال
+ * جلوست؛ بعدی و قبلی ۹۶ پیکسل به دو طرف، ۸۵٪ اندازه، ۴۰٪ شفافیت و ۳ درجه
+ * کج پشتش می‌مانند؛ بقیه پنهان. عکس کارت‌های پشتی خاکستری، تیره و کمی محو.
+ * شرح‌ها هم روی هم در یک خانه‌ی grid‌اند و جابه‌جا محو می‌شوند، تا ارتفاع با
+ * هر تعویض نپرد.
  *
- * اسکرول بومی با scroll-snap روی مرکز — لمس و Tab بدون کد اضافه کار می‌کنند.
- * جاوااسکریپت فقط در هر فریم اسکرول، transform و تیرگی کارت‌ها را از فاصله‌شان
- * تا مرکز حساب می‌کند (فقط transform و opacity: ارزان روی GPU گوشی). خاکستری
- * شدن با یک کلاس و transition انجام می‌شود، نه فیلتر در هر فریم.
+ * ضربه روی کارت یک قدم جلو؛ کشیدن انگشت جلو یا عقب؛ هر ۳.۴ ثانیه خودش جلو
+ * می‌رود و با هر تعامل زمان‌بندی از نو شروع می‌شود. حرکت فقط transform و
+ * opacity با منحنی فنری ۲۹۰ میلی‌ثانیه (globals.css، .fc-card).
+ *
+ * کشیدن: نه preventDefault و نه touch-action — اسکرول عمودی صفحه بومی می‌ماند
+ * و تصمیم در پایان لمس گرفته می‌شود.
  */
+
+const AUTOPLAY_MS = 3400;
+const SWIPE_MIN = 44;
+
+const CATEGORY_ICONS: Record<string, LucideIcon> = {
+  "floor-scrubbers": Droplets,
+  "industrial-vacuum-cleaners": Wind,
+  sweepers: Brush,
+  "pressure-washers": SprayCan,
+  "carpet-extractors": Sofa,
+  "single-disc-machines": Disc3,
+  "steam-cleaners": CloudFog,
+  "robotic-cleaning": Bot,
+  "cleaning-chemicals": FlaskConical,
+  accessories: Wrench,
+};
+
 export default function FeaturedCoverflow({
   products,
-  categoryNames,
   brandNames,
 }: {
   products: ProductCardData[];
-  categoryNames: Record<string, string>;
   brandNames: Record<string, string>;
 }) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const cardsRef = useRef<(HTMLAnchorElement | null)[]>([]);
-  const shadeRef = useRef<(HTMLSpanElement | null)[]>([]);
-  const [active, setActive] = useState(0);
-  const raf = useRef(0);
+  const count = products.length;
+  const [step, setStep] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const swiped = useRef(false);
+  // هر تعامل زمان‌بندی را از نو شروع می‌کند؛ این شمارنده effect را دوباره می‌اندازد.
+  const [kick, setKick] = useState(0);
 
-  const paint = useCallback(() => {
-    raf.current = 0;
-    const track = trackRef.current;
-    if (!track) return;
-    const box = track.getBoundingClientRect();
-    const mid = box.left + box.width / 2;
-    let best = 0;
-    let bestDist = Infinity;
-    cardsRef.current.forEach((card, i) => {
-      if (!card) return;
-      const r = card.getBoundingClientRect();
-      // فاصله از مرکز بر حسب عرض کارت: ۰ وسط، ±۱ کارت کناری.
-      const d = (r.left + r.width / 2 - mid) / r.width;
-      const a = Math.min(Math.abs(d), 1.4);
-      card.style.transform = `perspective(900px) rotateY(${Math.max(-1, Math.min(1, d)) * 32}deg) scale(${1 - a * 0.14})`;
-      card.style.zIndex = String(10 - Math.round(a * 5));
-      const shade = shadeRef.current[i];
-      if (shade) shade.style.opacity = String(Math.min(a * 0.6, 0.65));
-      if (Math.abs(d) < bestDist) {
-        bestDist = Math.abs(d);
-        best = i;
-      }
-    });
-    setActive((prev) => (prev === best ? prev : best));
+  useEffect(() => {
+    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    const onScroll = () => {
-      if (!raf.current) raf.current = requestAnimationFrame(paint);
-    };
-    paint();
-    track.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => {
-      track.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      if (raf.current) cancelAnimationFrame(raf.current);
-    };
-  }, [paint]);
+    if (reduced || paused || count < 2) return;
+    const id = window.setInterval(() => {
+      // کاروسلی که با breakpoint پنهان شده نباید پشت پرده بچرخد.
+      if (rootRef.current?.offsetParent === null) return;
+      setStep((s) => s + 1);
+    }, AUTOPLAY_MS);
+    return () => window.clearInterval(id);
+  }, [reduced, paused, count, kick]);
 
-  const goTo = (i: number) => {
-    const card = cardsRef.current[i];
-    const track = trackRef.current;
-    if (!card || !track) return;
-    const t = track.getBoundingClientRect();
-    const r = card.getBoundingClientRect();
-    track.scrollBy({ left: r.left + r.width / 2 - (t.left + t.width / 2), behavior: "smooth" });
+  const index = ((step % count) + count) % count;
+
+  /** فاصله‌ی علامت‌دار تا کارت فعال، در بازه‌ی [−n/2، n/2). */
+  const offset = useCallback(
+    (i: number) => {
+      const half = count / 2;
+      return ((((i - index + half) % count) + count) % count) - half;
+    },
+    [count, index],
+  );
+
+  const nudge = (by: number) => {
+    setStep((s) => s + by);
+    setKick((k) => k + 1);
   };
 
-  if (products.length === 0) return null;
-  const p = products[active];
-  const spec = p.kpis[0];
-  const subtitle = [brandNames[p.brand], p.model].filter(Boolean).join(" · ");
+  if (count === 0) return null;
+
+  const cardStyle = (i: number): React.CSSProperties => {
+    const d = offset(i);
+    const near = d === -1 || d === 1;
+    // راست‌به‌چپ: بعدی از چپ می‌آید و قبلی سمت راست می‌ماند.
+    const x = d === -1 ? 96 : d === 1 ? -96 : 0;
+    const tilt = d === -1 ? 3 : d === 1 ? -3 : 0;
+    const scale = d === 0 ? 1 : near ? 0.85 : 0.7;
+    return {
+      transform: `translateX(${x}px) rotate(${tilt}deg) scale(${scale})`,
+      opacity: d === 0 ? 1 : near ? 0.4 : 0,
+      zIndex: d === 0 ? 20 : near ? 10 : 0,
+    };
+  };
 
   return (
-    <div className="overflow-hidden rounded-[28px] border border-white/10 bg-[#141518] pb-7 pt-6 text-center shadow-[0_30px_60px_-30px_rgb(0_0_0/0.6)]">
+    <div ref={rootRef}>
       <div
-        ref={trackRef}
-        data-lenis-prevent-horizontal
-        // عرض درصدی فرزند از جعبه محتوا حساب می‌شود، نه کل عرض: کارت ۱۰۰٪
-        // محتواست (۷۰٪ قاب) و فاصله ۱۵٪ دو طرف، جای پیدا بودن کارت‌های کناری.
-        className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain px-[15%] py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-roledescription="کاروسل"
+        aria-label="پرکاربردترین دستگاه‌ها"
+        aria-live="polite"
+        tabIndex={0}
+        onFocus={() => setPaused(true)}
+        onBlur={() => setPaused(false)}
+        onClick={() => {
+          // بعضی مرورگرها پایان کشیدن را click هم می‌فرستند؛ یک قدم کافی است.
+          if (swiped.current) {
+            swiped.current = false;
+            return;
+          }
+          nudge(1);
+        }}
+        onTouchStart={(e) => {
+          const t = e.changedTouches[0];
+          touch.current = { x: t.clientX, y: t.clientY };
+          swiped.current = false;
+        }}
+        onTouchEnd={(e) => {
+          const start = touch.current;
+          touch.current = null;
+          if (!start) return;
+          const t = e.changedTouches[0];
+          const dx = t.clientX - start.x;
+          const dy = t.clientY - start.y;
+          if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) <= Math.abs(dy)) return;
+          const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+          const forward = rtl ? dx > 0 : dx < 0;
+          swiped.current = true;
+          nudge(forward ? 1 : -1);
+        }}
+        onKeyDown={(e) => {
+          const by = { ArrowLeft: 1, ArrowRight: -1 }[e.key];
+          if (by === undefined) return;
+          e.preventDefault();
+          nudge(by);
+        }}
+        className="flex flex-col items-center rounded-[2rem] border border-white/10 bg-white/[0.04] px-6 py-6 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent"
       >
-        {products.map((item, i) => (
-          <Link
-            key={item.slug}
-            href={`/products/${item.category}/${item.slug}`}
-            ref={(el) => {
-              cardsRef.current[i] = el;
-            }}
-            aria-label={item.name}
-            className={cn(
-              "relative block w-full shrink-0 snap-center overflow-hidden rounded-[24px] border-[5px] border-white/90 bg-deep will-change-transform",
-              "-mx-[2%] transition-[filter] duration-300",
-              i !== active && "grayscale",
-            )}
-          >
-            <div className="relative aspect-square">
-              {item.image ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={item.image}
-                  alt=""
-                  loading={i < 2 ? "eager" : "lazy"}
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover"
-                />
-              ) : (
-                <ProductVisual
-                  kind={item.category}
-                  variant={item.facets.machineType}
-                  brush={item.facets.brushType}
-                  scale={visualScale(item.facets.areaMax)}
-                  tone="deep"
-                  ratio="h-full"
-                  label={item.model || item.name}
-                  className="absolute! inset-0"
-                />
-              )}
-              {/* نشان مدل — مثل آیکون گرد گوشه کارت‌های «چرا سفال؟». */}
-              <span className="num absolute end-3 top-3 grid h-12 min-w-12 place-items-center rounded-full bg-[#20344f]/90 px-2 text-[11px] font-bold text-white ring-1 ring-white/20">
-                {item.model}
-              </span>
-            </div>
-            <span
-              ref={(el) => {
-                shadeRef.current[i] = el;
-              }}
-              className="pointer-events-none absolute inset-0 bg-black opacity-0"
-              aria-hidden
-            />
-          </Link>
-        ))}
-      </div>
+        <div className="relative aspect-square w-full max-w-[21rem]">
+          {products.map((p, i) => {
+            const active = offset(i) === 0;
+            const Icon = CATEGORY_ICONS[p.category] ?? Sparkles;
+            const look = cn(
+              "h-full w-full transition-[filter] duration-700",
+              !active && "grayscale brightness-75 blur-[2px]",
+            );
+            return (
+              <div
+                key={p.slug}
+                className="fc-card absolute inset-0 origin-center overflow-hidden rounded-[1.75rem] border-4 border-white/85 bg-[#10161f] shadow-[0_2px_4px_rgb(0_0_0/0.05),0_28px_60px_-24px_rgb(0_0_0/0.5)]"
+                style={cardStyle(i)}
+                aria-hidden={!active}
+              >
+                {p.image ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={p.image}
+                    alt={active ? p.name : ""}
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                    className={cn(look, "object-cover")}
+                  />
+                ) : (
+                  <ProductVisual
+                    kind={p.category}
+                    variant={p.facets.machineType}
+                    brush={p.facets.brushType}
+                    scale={visualScale(p.facets.areaMax)}
+                    tone="deep"
+                    ratio="h-full"
+                    label={p.model || p.name}
+                    className={look}
+                  />
+                )}
 
-      {/* مشخصات کارت وسط؛ با کلید عوض می‌شود تا هر بار نرم ظاهر شود. */}
-      <div key={p.slug} className="animate-[coverflow-in_.35s_ease-out] px-6 pt-5">
-        <p className="text-lg font-extrabold text-white">{p.name}</p>
-        {subtitle && <p className="num mt-1.5 text-[12px] uppercase tracking-[0.2em] text-white/55">{subtitle}</p>}
-        {p.tagline && <p className="mx-auto mt-3 max-w-xs text-[13.5px] leading-7 text-white/60">{p.tagline}</p>}
-        {spec && (
-          <p className="mt-3 flex items-baseline justify-center gap-2">
-            <span dir="ltr" className={cn("text-lg font-black text-[#e08a5b]", !spec.text && "num")}>
-              {specValue(spec)}
-            </span>
-            <span className="text-[13px] text-white/60">{spec.label}</span>
-          </p>
-        )}
-        <div className="mt-4 flex items-center justify-center gap-3">
-          {categoryNames[p.category] && (
-            <span className="text-[11px] text-white/40">{categoryNames[p.category]}</span>
-          )}
-          <Link
-            href={`/products/${p.category}/${p.slug}`}
-            className="rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white ring-1 ring-white/15"
-          >
-            مشاهده دستگاه ←
-          </Link>
+                {/* نشان دسته — روی کارت پشتی هم تنها چیزی است که دیده می‌شود. */}
+                <span
+                  className="absolute start-5 top-5 grid size-11 place-items-center rounded-full border border-white/20 bg-black/40 text-white"
+                  aria-hidden
+                >
+                  <Icon className="size-5" strokeWidth={1.7} />
+                </span>
+              </div>
+            );
+          })}
         </div>
-      </div>
 
-      <div className="mt-5 flex justify-center gap-1">
-        {products.map((item, i) => (
-          <button
-            key={item.slug}
-            type="button"
-            aria-label={`${item.name} (${i + 1} از ${products.length})`}
-            aria-current={i === active}
-            onClick={() => goTo(i)}
-            className="grid size-5 place-items-center"
-          >
-            <span
-              className={cn(
-                "h-1.5 rounded-full transition-all duration-300",
-                i === active ? "w-5 bg-white" : "w-1.5 bg-white/35",
-              )}
-            />
-          </button>
-        ))}
+        {/* شرح‌ها روی هم در یک خانه‌ی grid، تا ارتفاع با هر تعویض نپرد. */}
+        <div className="mt-6 grid w-full max-w-[22rem]">
+          {products.map((p, i) => {
+            const active = offset(i) === 0;
+            const spec = p.kpis[0];
+            const en = [brandNames[p.brand], p.model].filter(Boolean).join(" · ");
+            return (
+              <div
+                key={p.slug}
+                className="col-start-1 row-start-1 text-center transition-opacity duration-500"
+                style={{ opacity: active ? 1 : 0 }}
+                aria-hidden={!active}
+              >
+                <h3 className="text-[1.0625rem] font-extrabold leading-tight text-white">{p.name}</h3>
+                {en && (
+                  <p className="num mt-1 text-[11px] uppercase tracking-[0.14em] text-white/65">{en}</p>
+                )}
+                {p.tagline && <p className="mt-3 text-[13px] leading-relaxed text-white/60">{p.tagline}</p>}
+                {spec && (
+                  <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2">
+                    <span dir="ltr" className={cn("text-[1.0625rem] font-extrabold leading-tight text-[#8fbcff]", !spec.text && "num")}>
+                      {specValue(spec)}
+                    </span>
+                    <span className="text-[13px] text-white/65">{spec.label}</span>
+                  </p>
+                )}
+                <Link
+                  href={`/products/${p.category}/${p.slug}`}
+                  tabIndex={active ? 0 : -1}
+                  onClick={(e) => e.stopPropagation()}
+                  className={cn(
+                    "mt-4 inline-flex rounded-full bg-white/10 px-4 py-1.5 text-xs font-bold text-white ring-1 ring-white/15",
+                    !active && "pointer-events-none",
+                  )}
+                >
+                  مشاهده دستگاه ←
+                </Link>
+              </div>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
