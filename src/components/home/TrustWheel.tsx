@@ -30,7 +30,8 @@ import { cn } from "@/lib/utils";
  * دو بار می‌آید (ده پله) تا پرش در جای کاملاً محوشده رخ دهد.
  */
 
-const ITEM_H = 52;
+// پله‌ی چرخ؛ با کوتاه شدن پانل (۸۰٪) کمی فشرده‌تر تا همان تعداد عنوان دیده شود.
+const ITEM_H = 46;
 const AUTOPLAY_MS = 3400;
 const ICONS: LucideIcon[] = [Headset, ShieldCheck, Wrench, PackageCheck, GraduationCap, Truck];
 
@@ -88,7 +89,7 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
       className="grid grid-cols-[43%_57%] overflow-hidden rounded-[2rem] border border-line"
     >
       {/* چرخ عنوان‌ها */}
-      <div className="relative h-[21rem] bg-accent">
+      <div className="relative h-[16.8rem] bg-accent">
         <div
           className="pointer-events-none absolute inset-0"
           style={{ background: "radial-gradient(90% 60% at 30% 0%, rgb(255 255 255 / 0.16), transparent 70%)" }}
