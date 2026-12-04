@@ -6,9 +6,8 @@ import type { Brand } from "@/lib/types";
 /**
  * نوار برندها: لوگو و زیرش نام در یک برچسب قرصی.
  *
- * بیش از پنج برند روی دسکتاپ کاروسل می‌شود. تا پنج تا یک ردیف وسط‌چین است:
- * کاروسل با سه آیتم، آن‌ها را به یک گوشه می‌چسباند و نیمی از ردیف خالی
- * می‌ماند.
+ * موبایل: ردیف کشیدنی. دسکتاپ: بیش از پنج برند کاروسل؛ تا پنج تا وسط‌چین —
+ * سه آیتم در کاروسل به یک گوشه می‌چسبید و نیمی از ردیف خالی می‌ماند.
  */
 export default function BrandStrip({
   title,
@@ -19,25 +18,22 @@ export default function BrandStrip({
 }) {
   if (brands.length === 0) return null;
 
-  const items = brands.map((brand) => (
-    <BrandItem key={brand.slug} brand={brand} />
-  ));
-
   return (
-    <section className="shell py-14 lg:py-16">
-      <h2 className="mb-10 text-[clamp(1.5rem,2.6vw,2.1rem)] tracking-tight">
+    <section className="shell py-8 lg:py-16">
+      <h2 className="mb-5 text-[clamp(1.35rem,2.6vw,2.1rem)] tracking-tight lg:mb-10">
         <SplitTitle text={title} />
       </h2>
 
-      {brands.length > 5 ? (
-        <Carousel label={title} perView={5} grid="grid-cols-2 sm:grid-cols-3">
-          {items}
-        </Carousel>
-      ) : (
-        <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:flex lg:justify-center lg:[&>*]:w-[calc((100%-5rem)/5)]">
-          {items}
-        </div>
-      )}
+      <Carousel
+        label={title}
+        perView={5}
+        item="[&>*]:w-[30%] sm:[&>*]:w-[22%]"
+        trackClassName={brands.length <= 5 ? "lg:justify-center" : undefined}
+      >
+        {brands.map((brand) => (
+          <BrandItem key={brand.slug} brand={brand} />
+        ))}
+      </Carousel>
     </section>
   );
 }
@@ -46,25 +42,25 @@ function BrandItem({ brand }: { brand: Brand }) {
   return (
     <Link
       href={`/brands/${brand.slug}`}
-      className="group flex flex-col items-center"
+      className="group flex flex-col items-center pb-2"
     >
-      <div className="grid h-28 w-full place-items-center">
+      <div className="grid h-16 w-full place-items-center lg:h-28">
         {brand.logo ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={brand.logo}
             alt={brand.name}
             loading="lazy"
-            className="max-h-20 max-w-[78%] object-contain transition-transform duration-500 ease-out-expo group-hover:scale-105"
+            className="max-h-12 max-w-[85%] object-contain lg:max-h-20 lg:max-w-[78%] transition-transform duration-500 ease-out-expo group-hover:scale-105"
           />
         ) : (
           // بدون لوگو: نام برند به‌جای لوگو، به خط معمولی سایت (نه خط اعداد).
-          <span className="text-[26px] font-black tracking-tight text-ink/65 transition-colors group-hover:text-accent">
+          <span className="text-lg font-black tracking-tight text-ink/65 lg:text-[26px] transition-colors group-hover:text-accent">
             {brand.name}
           </span>
         )}
       </div>
-      <span className="mt-5 min-w-[78%] rounded-full bg-surface px-5 py-2.5 text-center text-[13px] font-bold shadow-[0_6px_18px_-8px_rgb(17_24_39/0.3)] ring-1 ring-line transition-colors group-hover:text-accent">
+      <span className="mt-3 w-full truncate rounded-full bg-surface px-3 py-2 text-center text-xs font-bold lg:mt-5 lg:w-auto lg:min-w-[78%] lg:px-5 lg:py-2.5 lg:text-[13px] shadow-[0_6px_18px_-8px_rgb(17_24_39/0.3)] ring-1 ring-line transition-colors group-hover:text-accent">
         {brand.name}
       </span>
     </Link>

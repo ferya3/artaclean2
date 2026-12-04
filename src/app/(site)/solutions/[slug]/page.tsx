@@ -124,7 +124,7 @@ export default async function SolutionPage({ params }: Params) {
         <section className="shell py-14">
           <h2 className="mb-2 text-2xl font-bold tracking-tight">دستگاه‌های مناسب {industry.name}</h2>
           <p className="mb-8 text-sm text-muted">{fa(recommended.length)} مدل</p>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             {recommended.map((p) => (
               <ProductCard key={p.slug} product={p} />
             ))}

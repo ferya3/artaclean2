@@ -12,8 +12,8 @@ export default function Footer({ nav, site }: { nav: SiteNav; site: SiteSettings
       />
       <div className="absolute inset-0 blueprint opacity-60" aria-hidden />
 
-      <div className="shell relative py-16">
-        <div className="grid gap-12 lg:grid-cols-12">
+      <div className="shell relative py-12 lg:py-16">
+        <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
             <div className="flex items-center gap-2.5">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-accent to-accent-2 text-sm font-black text-white">
@@ -55,7 +55,7 @@ export default function Footer({ nav, site }: { nav: SiteNav; site: SiteSettings
             )}
           </div>
 
-          <div className="grid gap-10 sm:grid-cols-2 lg:col-span-8 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-9 lg:col-span-8 lg:grid-cols-4 lg:gap-10">
             {nav.footer.map((col) => (
               <div key={col.title}>
                 <p className="mb-4 text-[11px] font-bold uppercase tracking-[0.2em] text-white/35">
@@ -78,7 +78,7 @@ export default function Footer({ nav, site }: { nav: SiteNav; site: SiteSettings
           </div>
         </div>
 
-        <div className="mt-14 flex flex-col gap-3 border-t border-white/10 pt-7 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-col gap-3 border-t border-white/10 pt-7 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {new Date().getFullYear()} {site.brandName} — همه حقوق محفوظ است.
           </p>

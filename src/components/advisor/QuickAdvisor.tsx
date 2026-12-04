@@ -49,7 +49,7 @@ export default function QuickAdvisor() {
         </p>
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-5">
         {FIELDS.map((field) => (
           <label key={field.key} className="block">
             <span className="mb-1.5 block text-[11px] font-medium text-muted">{field.label}</span>
@@ -57,7 +57,7 @@ export default function QuickAdvisor() {
               <select
                 value={values[field.key] ?? ""}
                 onChange={(e) => setValues((prev) => ({ ...prev, [field.key]: e.target.value }))}
-                className={`w-full appearance-none rounded-xl border bg-canvas px-3.5 py-3 pe-9 text-sm transition-colors focus:border-accent ${
+                className={`w-full appearance-none rounded-xl border bg-canvas px-3.5 py-3 pe-9 text-base transition-colors sm:text-sm focus:border-accent ${
                   values[field.key] ? "border-ink/20 font-medium text-ink" : "border-line text-muted"
                 }`}
               >
@@ -82,7 +82,7 @@ export default function QuickAdvisor() {
           </label>
         ))}
 
-        <div className="flex items-end">
+        <div className="col-span-2 flex items-end xl:col-span-1">
           <button type="submit" className={cn(buttonVariants({ variant: "accent" }), "w-full py-3")}>
             {answered > 0 ? "دیدن پیشنهادها" : "شروع کنید"}
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden>

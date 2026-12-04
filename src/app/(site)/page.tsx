@@ -7,9 +7,11 @@ import HeroBanner from "@/components/home/HeroBanner";
 import Highlights from "@/components/home/Highlights";
 import ProcessScroll from "@/components/home/ProcessScroll";
 import ProductCard from "@/components/product/ProductCard";
+import ProductTile from "@/components/product/ProductTile";
 import ProductVisual from "@/components/ui/ProductVisual";
 import Reveal from "@/components/motion/Reveal";
 import Carousel from "@/components/ui/Carousel";
+import Rail from "@/components/ui/Rail";
 import { SectionHeading } from "@/components/ui/Primitives";
 import {
   getArticles,
@@ -73,7 +75,7 @@ export default function HomePage() {
 
       {/* ═══════════════════════ ۰۲ — ردیف دسته‌ها: کاشی + پنج محصول */}
       {rows.length > 0 && (
-        <div className="shell space-y-6">
+        <div className="shell space-y-4 lg:space-y-6">
           {rows.map((row) => (
             <Reveal key={row.category.slug}>
               <CategoryRow category={row.category} products={row.products} brandNames={brandNames} />
@@ -83,14 +85,20 @@ export default function HomePage() {
       )}
 
       {/* ══════════════════════════════════════ ۰۳ — مشاور انتخاب دستگاه */}
-      <div className="shell pt-16">
+      <div className="shell pt-10 lg:pt-16">
         <Reveal>
           <QuickAdvisor />
         </Reveal>
       </div>
 
+      {/*
+        از اینجا به پایین، موبایل‌اول: هر فهرست روی گوشی یک ردیف کشیدنی است،
+        نه کارت‌های تمام‌عرض زیر هم. صفحه اصلی روی گوشی بیست هزار پیکسل بود؛
+        بخش محصولات منتخب به‌تنهایی چهار هزار.
+      */}
+
       {/* ══════════════════════════════════════ 03 — دسته‌بندی محصولات */}
-      <section className="shell py-20">
+      <section className="shell py-12 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.categoriesEyebrow}
@@ -98,46 +106,40 @@ export default function HomePage() {
             lead={home.categoriesLead}
             action={
               <Link href="/products" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                همه دسته‌ها ←
+                همه ←
               </Link>
             }
           />
-        </Reveal>
-
-        {/*
-          دسکتاپ: کاروسل با همه دسته‌ها. موبایل و تبلت: همان گرید قبلی با هشت
-          دسته اول — روی صفحه کوچک، گرید همه‌چیز را با یک اسکرول نشان می‌دهد و
-          کاروسل فقط پنهان‌شان می‌کرد. یک DOM برای هر دو؛ CSS تصمیم می‌گیرد.
-        */}
-        <Carousel label={home.categoriesTitle}>
-          {categories.map((c, i) => (
-            <Reveal
-              key={c.slug}
-              // تأخیر بر اساس جایگاه در نما، نه در کل فهرست: کارت نهم وقتی
-              // با کاروسل وارد دید می‌شود، نباید نیم ثانیه منتظر بماند.
-              delay={(i % 4) * 60}
-              className={i >= 8 ? "max-lg:hidden" : undefined}
-            >
-              <Link href={`/products/${c.slug}`} className="card card-hover group block h-full overflow-hidden">
+          <Carousel label={home.categoriesTitle} item="[&>*]:w-[40%] sm:[&>*]:w-[28%]">
+            {categories.map((c) => (
+              <Link
+                key={c.slug}
+                href={`/products/${c.slug}`}
+                className="card card-hover group block h-full overflow-hidden"
+              >
                 <ProductVisual
                   kind={c.slug}
                   src={c.image}
-                  ratio="aspect-[16/11]"
+                  ratio="aspect-square lg:aspect-[16/11]"
                   label={c.name}
                   className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
                 />
-                <div className="p-5">
-                  <p className="font-bold transition-colors group-hover:text-accent">{c.name}</p>
-                  <p className="mt-1 text-[11px] uppercase tracking-wider text-muted">{c.latin}</p>
+                <div className="p-3 lg:p-5">
+                  <p className="text-sm font-bold leading-6 transition-colors group-hover:text-accent lg:text-base">
+                    {c.name}
+                  </p>
+                  <p className="mt-1 hidden truncate text-[11px] uppercase tracking-wider text-muted sm:block">
+                    {c.latin}
+                  </p>
                 </div>
               </Link>
-            </Reveal>
-          ))}
-        </Carousel>
+            ))}
+          </Carousel>
+        </Reveal>
       </section>
 
       {/* ══════════════════════════════════════ 04 — محصولات منتخب */}
-      <section className="border-y border-line bg-surface py-20">
+      <section className="border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -146,23 +148,29 @@ export default function HomePage() {
               lead={home.featuredLead}
               action={
                 <Link href="/products" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  همه محصولات ←
+                  همه ←
                 </Link>
               }
             />
+            {/* موبایل کاشی فشرده (عکس، نام، قیمت)؛ دسکتاپ کارت کامل با مشخصات. */}
+            <Rail item="[&>*]:w-[46%] sm:[&>*]:w-[31%]" className="lg:hidden">
+              {featured.map((p) => (
+                <div key={p.slug}>
+                  <ProductTile product={p} brandName={brandNames[p.brand]} />
+                </div>
+              ))}
+            </Rail>
+            <div className="hidden gap-5 lg:grid lg:grid-cols-4">
+              {featured.map((p) => (
+                <ProductCard key={p.slug} product={p} />
+              ))}
+            </div>
           </Reveal>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {featured.map((p, i) => (
-              <Reveal key={p.slug} delay={i * 70}>
-                <ProductCard product={p} />
-              </Reveal>
-            ))}
-          </div>
         </div>
       </section>
 
       {/* ══════════════════════════════════ 05 — راهکار بر اساس صنعت */}
-      <section className="section-deep grain py-20">
+      <section className="section-deep grain py-12 lg:py-20">
         <div
           className="glow -top-16 end-[15%] h-80 w-80 opacity-20"
           style={{ background: "var(--color-accent)" }}
@@ -176,33 +184,31 @@ export default function HomePage() {
               lead={home.solutionsLead}
               action={
                 <Link href="/solutions" className={buttonVariants({ variant: "glass", size: "sm" })}>
-                  همه راهکارها ←
+                  همه ←
                 </Link>
               }
             />
-          </Reveal>
-
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {industries.slice(0, 6).map((industry, i) => (
-              <Reveal key={industry.slug} delay={i * 60}>
+            <Rail>
+              {industries.slice(0, 6).map((industry) => (
                 <Link
+                  key={industry.slug}
                   href={`/solutions/${industry.slug}`}
-                  className="card-deep group flex h-full flex-col p-7 transition-all duration-500 hover:border-white/20 hover:shadow-lift"
+                  className="card-deep group flex h-full flex-col p-5 transition-all duration-500 hover:border-white/20 hover:shadow-lift lg:p-7"
                 >
                   <p className="text-[11px] uppercase tracking-[0.18em] text-accent">{industry.latin}</p>
-                  <p className="mt-3 text-xl font-bold text-white">{industry.name}</p>
-                  <p className="mt-3 line-clamp-3 text-sm leading-7 text-white/50">{industry.blurb}</p>
+                  <p className="mt-2 text-lg font-bold text-white lg:mt-3 lg:text-xl">{industry.name}</p>
+                  <p className="mt-2 line-clamp-3 text-sm leading-7 text-white/50 lg:mt-3">{industry.blurb}</p>
                   {/* پاورقی به کف کارت سنجاق می‌شود تا خط جداکننده در کل ردیف هم‌تراز بماند */}
-                  <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-5 text-xs text-white/40">
+                  <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/40 lg:pt-5">
                     <span>
                       {fa(industry.problems.length)} مسئله رایج · {fa(industry.recommendedCategories.length)} دسته
                     </span>
                     <span className="text-accent transition-transform duration-300 group-hover:-translate-x-1">←</span>
                   </div>
                 </Link>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </Rail>
+          </Reveal>
         </div>
       </section>
 
@@ -210,28 +216,28 @@ export default function HomePage() {
       <ProcessScroll />
 
       {/* ══════════════════════════════════════════════ 07 — چرا ما */}
-      <section className="shell py-20">
+      <section className="shell py-12 lg:py-20">
         <Reveal>
-          <SectionHeading
-            eyebrow={home.trustEyebrow}
-            title={home.trustTitle}
-          />
+          <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
+          <Rail item="[&>*]:w-[72%] sm:[&>*]:w-[40%]" desktop="lg:grid-cols-5">
+            {home.trust.map((item, i) => (
+              <div
+                key={item.title}
+                className="rounded-xl2 border border-line bg-surface p-5 transition-colors hover:bg-canvas lg:p-6"
+              >
+                <span className="num block text-xs font-bold text-accent">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <p className="mt-3 font-bold leading-6 lg:mt-4">{item.title}</p>
+                <p className="mt-2 text-sm leading-7 text-muted">{item.body}</p>
+              </div>
+            ))}
+          </Rail>
         </Reveal>
-        <div className="grid gap-px overflow-hidden rounded-xl2 border border-line bg-line sm:grid-cols-2 lg:grid-cols-5">
-          {home.trust.map((item, i) => (
-            <div key={item.title} className="group bg-surface p-7 transition-colors hover:bg-canvas">
-              <span className="num block text-xs font-bold text-accent">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <p className="mt-4 font-bold leading-6">{item.title}</p>
-              <p className="mt-2.5 text-sm leading-7 text-muted">{item.body}</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       {/* ══════════════════════════════════════════════ 07 — پروژه‌ها */}
-      <section className="border-y border-line bg-surface py-20">
+      <section className="border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -240,32 +246,32 @@ export default function HomePage() {
               lead={home.projectsLead}
               action={
                 <Link href="/company/projects" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  همه پروژه‌ها ←
+                  همه ←
                 </Link>
               }
             />
-          </Reveal>
-          <div className="grid gap-5 lg:grid-cols-3">
-            {projects.slice(0, 3).map((p, i) => (
-              <Reveal key={p.slug} delay={i * 70}>
-                <article className="card card-hover h-full p-7">
+            <Rail>
+              {projects.slice(0, 3).map((p) => (
+                <article key={p.slug} className="card card-hover h-full p-5 lg:p-7">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="eyebrow">{p.location}</p>
-                    <span className="rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent">
+                    <p className="eyebrow truncate">{p.location}</p>
+                    <span className="shrink-0 rounded-full bg-accent-soft px-2.5 py-1 text-[11px] font-bold text-accent">
                       {p.area}
                     </span>
                   </div>
-                  <h3 className="mt-4 text-lg font-bold leading-7">{p.title}</h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{p.result}</p>
+                  <h3 className="mt-3 font-bold leading-7 lg:mt-4 lg:text-lg">{p.title}</h3>
+                  <p className="mt-2 line-clamp-4 text-sm leading-7 text-muted lg:mt-3 lg:line-clamp-none">
+                    {p.result}
+                  </p>
                 </article>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </Rail>
+          </Reveal>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════ 08 — خدمات */}
-      <section className="shell py-20">
+      <section className="shell py-12 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.servicesEyebrow}
@@ -273,26 +279,31 @@ export default function HomePage() {
             lead={home.servicesLead}
             action={
               <Link href="/services" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                همه خدمات ←
+                همه ←
               </Link>
             }
           />
-        </Reveal>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {services.map((s, i) => (
-            <Reveal key={s.slug} delay={i * 50}>
-              <Link href={`/services/${s.slug}`} className="card card-hover group block h-full p-6">
-                <p className="text-[11px] uppercase tracking-wider text-muted">{s.latin}</p>
-                <p className="mt-1.5 font-bold transition-colors group-hover:text-accent">{s.name}</p>
-                <p className="mt-2.5 text-sm leading-7 text-muted">{s.blurb}</p>
+          {/* خدمات کوتاه‌اند: روی گوشی گرید دوتایی، بدون توضیح. */}
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {services.map((s) => (
+              <Link
+                key={s.slug}
+                href={`/services/${s.slug}`}
+                className="card card-hover group block h-full p-4 lg:p-6"
+              >
+                <p className="truncate text-[10px] uppercase tracking-wider text-muted lg:text-[11px]">{s.latin}</p>
+                <p className="mt-1.5 text-sm font-bold leading-6 transition-colors group-hover:text-accent lg:text-base">
+                  {s.name}
+                </p>
+                <p className="mt-2.5 hidden text-sm leading-7 text-muted sm:block">{s.blurb}</p>
               </Link>
-            </Reveal>
-          ))}
-        </div>
+            ))}
+          </div>
+        </Reveal>
       </section>
 
       {/* ══════════════════════════════════════════════ 09 — دانش */}
-      <section className="border-t border-line bg-surface py-20">
+      <section className="border-t border-line bg-surface py-12 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -300,30 +311,34 @@ export default function HomePage() {
               title={home.knowledgeTitle}
               action={
                 <Link href="/knowledge" className={buttonVariants({ variant: "outline", size: "sm" })}>
-                  همه مقالات ←
+                  همه ←
                 </Link>
               }
             />
-          </Reveal>
-          <div className="grid gap-5 lg:grid-cols-3">
-            {articles.slice(0, 3).map((a, i) => (
-              <Reveal key={a.slug} delay={i * 70}>
-                <Link href={`/knowledge/${a.slug}`} className="card card-hover group block h-full p-7">
+            <Rail>
+              {articles.slice(0, 3).map((a) => (
+                <Link
+                  key={a.slug}
+                  href={`/knowledge/${a.slug}`}
+                  className="card card-hover group flex h-full flex-col p-5 lg:p-7"
+                >
                   <p className="eyebrow-accent">{articleKindLabels[a.kind]}</p>
-                  <h3 className="mt-3 text-lg font-bold leading-8 transition-colors group-hover:text-accent">
+                  <h3 className="mt-3 font-bold leading-7 transition-colors group-hover:text-accent lg:text-lg lg:leading-8">
                     {a.title}
                   </h3>
-                  <p className="mt-3 text-sm leading-7 text-muted">{a.excerpt}</p>
-                  <p className="mt-6 text-xs text-muted">{fa(a.readingTime)} دقیقه مطالعه</p>
+                  <p className="mt-2 line-clamp-3 text-sm leading-7 text-muted lg:mt-3 lg:line-clamp-none">
+                    {a.excerpt}
+                  </p>
+                  <p className="mt-auto pt-5 text-xs text-muted">{fa(a.readingTime)} دقیقه مطالعه</p>
                 </Link>
-              </Reveal>
-            ))}
-          </div>
+              ))}
+            </Rail>
+          </Reveal>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════ 10 — CTA پایانی */}
-      <section className="section-deep grain py-24">
+      <section className="section-deep grain py-14 lg:py-24">
         <div
           className="glow bottom-[-6rem] start-1/2 h-96 w-[36rem] -translate-x-1/2 opacity-25"
           style={{ background: "var(--color-accent)" }}
@@ -333,8 +348,8 @@ export default function HomePage() {
             <h2 className="mx-auto max-w-3xl text-section font-black text-white text-balance">
               {home.ctaTitle}
             </h2>
-            <p className="mx-auto mt-5 max-w-xl leading-9 text-white/55">{home.ctaLead}</p>
-            <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap">
+            <p className="mx-auto mt-4 max-w-xl leading-8 text-white/55 lg:mt-5 lg:leading-9">{home.ctaLead}</p>
+            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap lg:mt-9">
               <Link
                 href={home.ctaPrimaryHref}
                 className={cn(buttonVariants({ variant: "accent" }), "w-full px-7 py-3.5 text-[15px] sm:w-auto")}

@@ -9,6 +9,7 @@ import KpiStrip from "@/components/product/KpiStrip";
 import ProductCard from "@/components/product/ProductCard";
 import SpecSheet from "@/components/product/SpecSheet";
 import { Breadcrumbs } from "@/components/ui/Primitives";
+import Rail from "@/components/ui/Rail";
 import Reveal from "@/components/motion/Reveal";
 import {
   getBrand,
@@ -202,20 +203,20 @@ export default async function ProductPage({ params }: Params) {
       </nav>
 
       {/* چرا این دستگاه */}
-      <section id="overview" className="shell scroll-mt-32 py-20">
+      <section id="overview" className="shell scroll-mt-32 py-12 lg:py-20">
         <Reveal>
-          <h2 className="mb-10 text-section font-extrabold">چرا این دستگاه؟</h2>
+          <h2 className="mb-6 text-section font-extrabold lg:mb-10">چرا این دستگاه؟</h2>
           <KpiStrip kpis={product.kpis} />
         </Reveal>
 
         <Reveal delay={100}>
-          <p className="mt-14 max-w-3xl text-xl leading-10 text-balance">{product.summary}</p>
+          <p className="mt-8 max-w-3xl text-lg leading-9 text-balance lg:mt-14 lg:text-xl lg:leading-10">{product.summary}</p>
         </Reveal>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-3">
+        <Rail className="mt-8 lg:mt-12">
           {product.features.map((f, i) => (
             <Reveal key={f.title} delay={i * 80}>
-              <div className="card card-hover h-full p-7">
+              <div className="card card-hover h-full p-5 lg:p-7">
                 <span className="num block text-xs font-bold text-accent">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -224,11 +225,11 @@ export default async function ProductPage({ params }: Params) {
               </div>
             </Reveal>
           ))}
-        </div>
+        </Rail>
       </section>
 
       {/* کاربردها */}
-      <section id="applications" className="border-y border-line bg-surface py-20">
+      <section id="applications" className="border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell scroll-mt-32">
           <Reveal>
             <h2 className="mb-3 text-section font-extrabold">
@@ -241,7 +242,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {/* مشخصات فنی */}
-      <section id="specs" className="shell scroll-mt-32 py-20">
+      <section id="specs" className="shell scroll-mt-32 py-12 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <h2 className="mb-9 text-section font-extrabold">مشخصات فنی</h2>
@@ -275,7 +276,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {/* دانلودها */}
-      <section id="downloads" className="border-y border-line bg-surface py-20">
+      <section id="downloads" className="border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell scroll-mt-32">
           <h2 className="mb-9 text-section font-extrabold">دانلودها</h2>
           <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -298,7 +299,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {/* لوازم جانبی و قطعات */}
-      <section id="parts" className="shell scroll-mt-32 py-20">
+      <section id="parts" className="shell scroll-mt-32 py-12 lg:py-20">
         <div className="grid gap-12 lg:grid-cols-2">
           <div>
             <h2 className="mb-7 text-section font-extrabold">لوازم جانبی</h2>
@@ -343,7 +344,7 @@ export default async function ProductPage({ params }: Params) {
       </section>
 
       {/* پرسش‌های متداول */}
-      <section id="faq" className="border-y border-line bg-surface py-20">
+      <section id="faq" className="border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell max-w-3xl scroll-mt-32">
           <h2 className="mb-9 text-section font-extrabold">پرسش‌های متداول</h2>
           <div className="divide-y divide-line border-y border-line">
@@ -364,9 +365,9 @@ export default async function ProductPage({ params }: Params) {
 
       {/* محصولات مرتبط */}
       {related.length > 0 && (
-        <section className="shell py-20">
-          <h2 className="mb-9 text-section font-extrabold">دستگاه‌های مرتبط</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="shell py-12 lg:py-20">
+          <h2 className="mb-6 text-section font-extrabold lg:mb-9">دستگاه‌های مرتبط</h2>
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
             {related.map((p, i) => (
               <Reveal key={p.slug} delay={i * 70}>
                 <ProductCard product={p} />

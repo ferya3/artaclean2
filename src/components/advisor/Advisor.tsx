@@ -256,7 +256,7 @@ export default function Advisor({
                 <p className="mb-4 text-sm text-muted">
                   انتخاب شوینده نامناسب، بازدهی دستگاه درست را هم پایین می‌آورد.
                 </p>
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                   {complements.map((c) => (
                     <ProductCard key={c.product.slug} product={c.product} compact />
                   ))}

@@ -67,7 +67,7 @@ export default async function BrandPage({ params }: Params) {
           محصولات
           <span className="ms-2 text-sm font-normal text-muted">({fa(items.length)} مدل)</span>
         </h2>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
           {items.map((p) => (
             <ProductCard key={p.slug} product={p} />
           ))}

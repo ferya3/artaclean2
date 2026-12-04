@@ -25,7 +25,7 @@ export default function ProductTile({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col rounded-xl bg-canvas p-3 transition-[background-color,box-shadow] duration-300 hover:bg-surface hover:shadow-card"
+      className="group flex h-full flex-col rounded-xl bg-canvas p-2 sm:p-3 transition-[background-color,box-shadow] duration-300 hover:bg-surface hover:shadow-card"
     >
       <div className="overflow-hidden rounded-lg bg-surface">
         <ProductVisual
@@ -41,16 +41,16 @@ export default function ProductTile({
         />
       </div>
 
-      <div className="flex flex-1 flex-col px-1 pb-1 pt-3.5">
-        {brandName && <p className="text-[13px] text-muted">{brandName}</p>}
-        <h3 className="mt-1 line-clamp-2 text-[15px] font-bold leading-6 transition-colors group-hover:text-accent">
+      <div className="flex flex-1 flex-col px-1 pb-1 pt-2.5 sm:pt-3.5">
+        {brandName && <p className="text-[11px] text-muted sm:text-[13px]">{brandName}</p>}
+        <h3 className="mt-0.5 line-clamp-2 text-[13px] font-bold leading-5 transition-colors group-hover:text-accent sm:mt-1 sm:text-[15px] sm:leading-6">
           {product.name}
         </h3>
-        <p className="mt-auto pt-3">
+        <p className="mt-auto pt-2 sm:pt-3">
           {product.priceMode === "listed" && product.price ? (
-            <span className="text-[15px] font-extrabold">{toman(product.price)}</span>
+            <span className="text-[13px] font-extrabold sm:text-[15px]">{toman(product.price)}</span>
           ) : (
-            <span className="text-[13px] font-semibold text-accent">استعلام قیمت</span>
+            <span className="text-xs font-semibold text-accent sm:text-[13px]">استعلام قیمت</span>
           )}
         </p>
       </div>

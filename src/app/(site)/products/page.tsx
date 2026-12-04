@@ -50,11 +50,11 @@ export default function ProductsPage() {
         <Breadcrumbs trail={[{ label: "خانه", href: "/" }, { label: "محصولات" }]} />
       </div>
 
-      <div className="shell space-y-14 pb-16">
+      <div className="shell space-y-10 pb-12 lg:space-y-14 lg:pb-16">
         {ordered.map((section) => (
           <section key={section.title}>
-            <h2 className="mb-6 border-b border-line pb-3 text-lg font-bold">{section.title}</h2>
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="mb-4 border-b border-line pb-3 text-lg font-bold lg:mb-6">{section.title}</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
               {section.list.map((c) => (
                 <Link
                   key={c.slug}
@@ -63,19 +63,20 @@ export default function ProductsPage() {
                 >
                   <ProductVisual
                     kind={c.slug}
-                    ratio="aspect-[16/9]"
+                    src={c.image}
+                    ratio="aspect-[4/3] sm:aspect-[16/9]"
                     label={c.name}
                     className="transition-transform duration-[900ms] ease-out group-hover:scale-[1.07]"
                   />
-                  <div className="p-5">
-                    <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="font-semibold group-hover:text-accent">{c.name}</h3>
+                  <div className="p-3 sm:p-5">
+                    <div className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-3">
+                      <h3 className="text-sm font-semibold leading-6 group-hover:text-accent sm:text-base">{c.name}</h3>
                       <span className="shrink-0 text-xs text-muted">
                         {fa(counts[c.slug] ?? 0)} مدل
                       </span>
                     </div>
-                    <p className="mt-1 text-xs text-muted">{c.latin}</p>
-                    <p className="mt-3 text-sm leading-7 text-muted">{c.blurb}</p>
+                    <p className="mt-1 hidden text-xs text-muted sm:block">{c.latin}</p>
+                    <p className="mt-3 hidden text-sm leading-7 text-muted sm:block">{c.blurb}</p>
                   </div>
                 </Link>
               ))}

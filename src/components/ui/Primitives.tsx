@@ -39,20 +39,28 @@ export function SectionHeading({
   tone?: "light" | "deep";
 }) {
   return (
-    <div className="mb-10 flex flex-wrap items-end justify-between gap-6">
-      <div className="max-w-2xl">
+    // موبایل: عنوان و دکمه «همه …» در یک ردیف، توضیح حداکثر دو خط — وگرنه
+    // سربرگ هر بخش به‌تنهایی نصف صفحه گوشی را می‌گرفت.
+    <div className="mb-6 flex items-end justify-between gap-4 lg:mb-10 lg:flex-wrap lg:gap-6">
+      <div className="min-w-0 max-w-2xl">
         {eyebrow && (
-          <p className="eyebrow-accent mb-3">
+          <p className="eyebrow-accent mb-2 lg:mb-3">
             <span className="h-px w-6 bg-accent" aria-hidden />
             {eyebrow}
           </p>
         )}
         <h2 className="text-section font-extrabold text-balance">{title}</h2>
         {lead && (
-          <p className={`mt-4 leading-8 ${tone === "deep" ? "text-white/60" : "text-muted"}`}>{lead}</p>
+          <p
+            className={`mt-2 line-clamp-2 text-sm leading-7 sm:mt-4 sm:line-clamp-none sm:text-base sm:leading-8 ${
+              tone === "deep" ? "text-white/60" : "text-muted"
+            }`}
+          >
+            {lead}
+          </p>
         )}
       </div>
-      {action}
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -80,11 +88,13 @@ export function PageHeader({
   if (tone === "light") {
     return (
       <header className="border-b border-line bg-surface">
-        <div className="shell py-12 sm:py-16">
-          {eyebrow && <p className="eyebrow-accent mb-3">{eyebrow}</p>}
+        <div className="shell py-8 sm:py-16">
+          {eyebrow && <p className="eyebrow-accent mb-2 sm:mb-3">{eyebrow}</p>}
           <h1 className="max-w-3xl text-hero font-extrabold text-balance">{title}</h1>
-          {lead && <p className="mt-5 max-w-2xl text-lg leading-8 text-muted">{lead}</p>}
-          {children && <div className="mt-7">{children}</div>}
+          {lead && (
+            <p className="mt-3 max-w-2xl text-[15px] leading-7 text-muted sm:mt-5 sm:text-lg sm:leading-8">{lead}</p>
+          )}
+          {children && <div className="mt-5 sm:mt-7">{children}</div>}
         </div>
       </header>
     );
@@ -97,17 +107,19 @@ export function PageHeader({
         style={{ background: "var(--color-accent)" }}
       />
       <div className="absolute inset-0 blueprint opacity-70" aria-hidden />
-      <div className="shell relative grid gap-10 py-14 sm:py-20 lg:grid-cols-12">
+      <div className="shell relative grid gap-6 py-8 sm:gap-10 sm:py-20 lg:grid-cols-12">
         <div className={aside ? "lg:col-span-7" : "lg:col-span-9"}>
           {eyebrow && (
-            <p className="eyebrow-accent mb-4 flex items-center gap-2">
+            <p className="eyebrow-accent mb-2 flex items-center gap-2 sm:mb-4">
               <span className="h-px w-8 bg-accent" aria-hidden />
               {eyebrow}
             </p>
           )}
           <h1 className="text-hero font-extrabold text-white text-balance">{title}</h1>
-          {lead && <p className="mt-5 max-w-2xl text-lg leading-9 text-white/60">{lead}</p>}
-          {children && <div className="mt-8">{children}</div>}
+          {lead && (
+            <p className="mt-3 max-w-2xl text-[15px] leading-7 text-white/60 sm:mt-5 sm:text-lg sm:leading-9">{lead}</p>
+          )}
+          {children && <div className="mt-5 sm:mt-8">{children}</div>}
         </div>
         {aside && <div className="lg:col-span-5">{aside}</div>}
       </div>

@@ -6,14 +6,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * کاروسل فقط-دسکتاپ.
+ * ردیف افقی کارت‌ها — موبایل‌اول.
  *
- * زیر lg همان گرید معمولی است و هیچ رفتار کاروسلی ندارد: روی موبایل، گرید
- * دوستونه همه دسته‌ها را با یک نگاه نشان می‌دهد و کاروسل فقط یک لایه پنهان‌کاری
- * اضافه می‌کرد. از lg به بالا، همان فرزندان در یک ردیف افقی با scroll-snap
- * می‌نشینند.
+ * موبایل و تبلت: نوار کشیدنی با انگشت؛ کارت بعدی از لبه صفحه پیداست تا
+ * معلوم باشد ردیف ادامه دارد. نوار تا لبه صفحه می‌رود (بیرون از حاشیه
+ * shell) و کارت‌ها روی همان حاشیه می‌ایستند. این‌طور شش کارت محصول به‌جای
+ * چهار هزار پیکسل اسکرول عمودی، یک ردیف می‌شوند.
  *
- * عمداً روی اسکرول بومی ساخته شده، نه transform: ترک‌پد، کلید Tab روی
+ * دسکتاپ: همان فرزندان، `perView` تا در هر نما، با دکمه قبلی/بعدی و نوار
+ * پیشرفت.
+ *
+ * عمداً روی اسکرول بومی ساخته شده، نه transform: لمس، ترک‌پد، کلید Tab روی
  * لینک‌ها و صفحه‌خوان بدون هیچ کد اضافه کار می‌کنند، و هر کارت یک لینک
  * واقعی می‌ماند.
  *
@@ -24,17 +27,23 @@ import { cn } from "@/lib/utils";
 export default function Carousel({
   label,
   perView = 4,
-  grid = "sm:grid-cols-2",
+  item = "[&>*]:w-[78%] sm:[&>*]:w-[44%]",
   children,
   className,
+  trackClassName,
 }: {
   label: string;
   /** تعداد کارت در هر نما، روی دسکتاپ. */
   perView?: 3 | 4 | 5;
-  /** ستون‌های گرید زیر lg — مثلاً لوگوی برند روی موبایل دوتایی است. */
-  grid?: string;
+  /**
+   * پهنای هر کارت زیر lg، به شکل کلاس کامل (`[&>*]:w-[40%]`) — Tailwind فقط
+   * کلاسی را می‌سازد که عیناً در کد نوشته شده باشد. کمتر از ۱۰۰٪ تا کارت
+   * بعدی پیدا باشد.
+   */
+  item?: string;
   children: React.ReactNode;
   className?: string;
+  trackClassName?: string;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [state, setState] = useState({ atStart: true, atEnd: false, progress: 0, scrollable: false });
@@ -81,19 +90,21 @@ export default function Carousel({
         ref={trackRef}
         data-lenis-prevent-horizontal
         className={cn(
-          "grid gap-5",
-          grid,
-          // دسکتاپ: یک ردیف افقی. پهنای هر کارت از تعداد در هر نما و فاصله‌ها
-          // حساب می‌شود تا لبه آخرین کارت دقیقاً روی لبه ردیف بنشیند.
-          "lg:flex lg:snap-x lg:snap-mandatory lg:overflow-x-auto lg:overscroll-x-contain",
-          "lg:[scrollbar-width:none] lg:[&::-webkit-scrollbar]:hidden",
-          "lg:[&>*]:shrink-0 lg:[&>*]:snap-start",
+          "flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain sm:gap-4 lg:gap-5",
+          "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+          "[&>*]:shrink-0 [&>*]:snap-start",
+          // زیر lg تا لبه صفحه؛ حاشیه‌ها همان حاشیه‌های shell.
+          "-mx-4 scroll-px-4 px-4 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0",
+          item,
+          // دسکتاپ: پهنای هر کارت از تعداد در هر نما و فاصله‌ها حساب می‌شود
+          // تا لبه آخرین کارت دقیقاً روی لبه ردیف بنشیند.
           perView === 3 && "lg:[&>*]:w-[calc((100%-2.5rem)/3)]",
           perView === 4 && "lg:[&>*]:w-[calc((100%-3.75rem)/4)]",
           perView === 5 && "lg:[&>*]:w-[calc((100%-5rem)/5)]",
           // سایه و چرخش کارت‌ها هنگام hover از لبه ردیف بیرون می‌زند و
           // overflow آن را می‌بُرد؛ کمی فضای عمودی جبران می‌کند.
           "lg:-my-4 lg:py-4",
+          trackClassName,
         )}
       >
         {children}

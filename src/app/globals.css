@@ -371,3 +371,17 @@
     scroll-behavior: auto !important;
   }
 }
+
+/*
+ * iOS روی فیلدی که خطش کمتر از ۱۶ پیکسل باشد، هنگام فوکوس صفحه را زوم
+ * می‌کند و بعد برنمی‌گرداند — فرم‌ها روی آیفون «می‌پرند». بیرون از @layer
+ * است تا بر کلاس‌های text-sm خود فیلدها غلبه کند (قاعده بی‌لایه از هر
+ * لایه‌ای قوی‌تر است).
+ */
+@media (max-width: 639px) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
