@@ -4,7 +4,7 @@ import QuickAdvisor from "@/components/advisor/QuickAdvisor";
 import BrandStrip from "@/components/home/BrandStrip";
 import CategoryShowcase, { type CategoryShowcaseItem } from "@/components/home/CategoryShowcase";
 import CategoryRow from "@/components/home/CategoryRow";
-import FeaturedRail from "@/components/home/FeaturedRail";
+import FeaturedCoverflow from "@/components/home/FeaturedCoverflow";
 import HeroBanner from "@/components/home/HeroBanner";
 import Highlights from "@/components/home/Highlights";
 import ProcessScroll from "@/components/home/ProcessScroll";
@@ -195,10 +195,10 @@ export default function HomePage() {
                 </Link>
               }
             />
-            {/* گوشی: کارت‌های بلند تمام‌عکس که از لبه بیرون می‌زنند (الگوی
-                کیان‌بهساز). تبلت: کاشی فشرده. دسکتاپ: کارت کامل با مشخصات. */}
+            {/* گوشی: کاروسل coverflow در قاب تیره (سبک «چرا سفال؟» کیان‌بهساز).
+                تبلت: کاشی فشرده. دسکتاپ: کارت کامل با مشخصات. */}
             <div className="sm:hidden">
-              <FeaturedRail products={featured} categoryNames={categoryNames} />
+              <FeaturedCoverflow products={featured} categoryNames={categoryNames} brandNames={brandNames} />
             </div>
             <Rail item="[&>*]:w-[46%] sm:[&>*]:w-[31%]" className="max-sm:hidden lg:hidden">
               {featured.map((p) => (
