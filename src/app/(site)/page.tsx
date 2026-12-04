@@ -6,6 +6,7 @@ import CategoryShowcase, { type CategoryShowcaseItem } from "@/components/home/C
 import CategoryRow from "@/components/home/CategoryRow";
 import FeaturedCoverflow from "@/components/home/FeaturedCoverflow";
 import HeroBanner from "@/components/home/HeroBanner";
+import TrustWheel from "@/components/home/TrustWheel";
 import Highlights from "@/components/home/Highlights";
 import ProcessScroll from "@/components/home/ProcessScroll";
 import ProductCard from "@/components/product/ProductCard";
@@ -268,7 +269,11 @@ export default function HomePage() {
       <section className="shell py-12 max-sm:-order-5 lg:py-20">
         <Reveal>
           <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
-          <Rail item="[&>*]:w-[72%] sm:[&>*]:w-[40%]" desktop="lg:grid-cols-5">
+          {/* گوشی: چرخ عنوان‌ها و شرح کوتاه کنارش (سبک «از خاک تا سازه»). */}
+          <div className="sm:hidden">
+            <TrustWheel items={home.trust} />
+          </div>
+          <Rail item="[&>*]:w-[72%] sm:[&>*]:w-[40%]" desktop="lg:grid-cols-5" className="max-sm:hidden">
             {home.trust.map((item, i) => (
               <div
                 key={item.title}
