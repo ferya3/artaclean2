@@ -72,7 +72,7 @@ export default function CategoryShowcase({ items }: { items: CategoryShowcaseIte
             aria-selected={i === index}
             onClick={() => setIndex(i)}
             className={cn(
-              "shrink-0 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors",
+              "shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors",
               i === index
                 ? "border-accent bg-accent text-white shadow-[0_8px_18px_-10px] shadow-accent"
                 : "border-line bg-surface text-ink/75",
@@ -96,11 +96,11 @@ export default function CategoryShowcase({ items }: { items: CategoryShowcaseIte
         resumeLabel="مشاهده محصولات"
         onResume={() => router.push(`/products/${item.slug}`)}
         width="100%"
-        height="326px"
+        height="408px"
         fontHref={null}
         labels={LABELS}
         loading="lazy"
-        titleSize={[21, 21]}
+        titleSize={[18, 18]}
         restTitle="bottom"
         restButton={false}
         omega={11}

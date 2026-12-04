@@ -396,6 +396,10 @@
 .rmc-card.cat-morph {
   --rmc-font: var(--font-sans);
 }
+/* آمار کارت دسته روی گوشی یک پله کوچک‌تر (اصلش ۱۶.۵ پیکسل). */
+.rmc-card.cat-morph .rmc-sv {
+  font-size: 15px;
+}
 .rmc-card.cat-morph .rmc-syn {
   -webkit-line-clamp: 2;
 }
@@ -413,4 +417,21 @@
   flex: none;
   height: 38px;
   margin-inline-start: auto;
+}
+
+/*
+ * خط‌ها روی گوشی یک پله کوچک‌تر: با عرض ۳۹۰ پیکسل، clamp‌های بالا همیشه
+ * روی کف خود می‌ایستادند و کف‌ها برای دسکتاپ تنظیم شده بود. متن بدنه ۱۵
+ * پیکسل، عنوان بخش ۲۰، عنوان صفحه ۲۴. فقط زیر sm؛ تبلت و دسکتاپ دست
+ * نمی‌خورند.
+ */
+@media (max-width: 639px) {
+  :root {
+    --text-display: 1.6rem;
+    --text-hero: 1.5rem;
+    --text-section: 1.25rem;
+  }
+  body {
+    font-size: 15px;
+  }
 }

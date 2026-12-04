@@ -4,6 +4,7 @@ import QuickAdvisor from "@/components/advisor/QuickAdvisor";
 import BrandStrip from "@/components/home/BrandStrip";
 import CategoryShowcase, { type CategoryShowcaseItem } from "@/components/home/CategoryShowcase";
 import CategoryRow from "@/components/home/CategoryRow";
+import FeaturedRail from "@/components/home/FeaturedRail";
 import HeroBanner from "@/components/home/HeroBanner";
 import Highlights from "@/components/home/Highlights";
 import ProcessScroll from "@/components/home/ProcessScroll";
@@ -50,6 +51,7 @@ export default function HomePage() {
     .map(toCardData);
 
   const brandNames = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
+  const categoryNames = Object.fromEntries(categories.map((c) => [c.slug, c.name]));
 
   // ردیف دسته‌ها: یا همان‌هایی که مدیر انتخاب کرده، به همان ترتیب؛ یا اگر
   // چیزی انتخاب نشده، سه دسته اولی که محصول دارند. دسته بی‌محصول هرگز ردیف
@@ -178,8 +180,9 @@ export default function HomePage() {
         </Reveal>
       </section>
 
-      {/* ══════════════════════════════════════ 04 — محصولات منتخب */}
-      <section className="border-y border-line bg-surface py-12 lg:py-20">
+      {/* ══════════════════════════════════════ 04 — محصولات منتخب
+          روی موبایل درست زیر دسته‌بندی (order هم‌ارزش با آن، بعدش در کد). */}
+      <section className="border-y border-line bg-surface py-12 max-sm:-order-1 max-sm:py-10 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -192,8 +195,12 @@ export default function HomePage() {
                 </Link>
               }
             />
-            {/* موبایل کاشی فشرده (عکس، نام، قیمت)؛ دسکتاپ کارت کامل با مشخصات. */}
-            <Rail item="[&>*]:w-[46%] sm:[&>*]:w-[31%]" className="lg:hidden">
+            {/* گوشی: کارت‌های بلند تمام‌عکس که از لبه بیرون می‌زنند (الگوی
+                کیان‌بهساز). تبلت: کاشی فشرده. دسکتاپ: کارت کامل با مشخصات. */}
+            <div className="sm:hidden">
+              <FeaturedRail products={featured} categoryNames={categoryNames} />
+            </div>
+            <Rail item="[&>*]:w-[46%] sm:[&>*]:w-[31%]" className="max-sm:hidden lg:hidden">
               {featured.map((p) => (
                 <div key={p.slug}>
                   <ProductTile product={p} brandName={brandNames[p.brand]} />

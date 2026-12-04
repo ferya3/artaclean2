@@ -20,7 +20,7 @@ export default function BrandStrip({
 
   return (
     <section className="shell py-8 lg:py-16">
-      <h2 className="mb-5 text-[clamp(1.35rem,2.6vw,2.1rem)] tracking-tight lg:mb-10">
+      <h2 className="mb-5 text-[clamp(1.2rem,2.6vw,2.1rem)] tracking-tight lg:mb-10">
         <SplitTitle text={title} />
       </h2>
 

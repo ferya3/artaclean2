@@ -60,7 +60,7 @@ export default function CategoryRow({
           />
 
           <div className="flex w-full items-center justify-between gap-3 p-4 lg:flex-col lg:items-start lg:p-6">
-            <h2 className="text-lg font-extrabold leading-tight text-white drop-shadow-sm lg:text-[clamp(1.4rem,2vw,1.85rem)]">
+            <h2 className="text-base font-extrabold leading-tight text-white drop-shadow-sm lg:text-[clamp(1.4rem,2vw,1.85rem)]">
               {category.name}
             </h2>
             <span className="inline-flex w-fit shrink-0 items-center gap-2 rounded-full bg-accent px-4 py-2 text-[13px] font-bold text-white shadow-[0_10px_24px_-10px] shadow-accent transition-colors group-hover:bg-accent-2 lg:mt-8 lg:px-7 lg:py-3 lg:text-sm">

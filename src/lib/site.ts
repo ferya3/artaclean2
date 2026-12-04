@@ -53,8 +53,13 @@ export interface HomeSettings {
    * متن داشته باشد و heroOverlay خاموش شود.
    */
   heroImage: string;
-  /** نسخه عمودی برای موبایل؛ بنر عریض با متن، روی گوشی ناخوانا می‌شود. */
+  /**
+   * بنر موبایل: تا سه عکس که پشت سر هم عوض می‌شوند (قاب ۸ به ۵). خالی‌ها
+   * نادیده گرفته می‌شوند؛ هیچ‌کدام نباشد، همان عکس دسکتاپ.
+   */
   heroImageMobile: string;
+  heroImageMobile2: string;
+  heroImageMobile3: string;
   heroLink: string;
   heroOverlay: boolean;
   /** نوار مزایا زیر بنر. icon یکی از کلیدهای HIGHLIGHT_ICONS است. */
@@ -142,6 +147,8 @@ export const defaultHome: HomeSettings = {
   ],
   heroImage: "",
   heroImageMobile: "",
+  heroImageMobile2: "",
+  heroImageMobile3: "",
   heroLink: "",
   heroOverlay: true,
   highlights: [

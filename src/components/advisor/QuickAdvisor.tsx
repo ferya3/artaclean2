@@ -42,7 +42,7 @@ export default function QuickAdvisor() {
             <span className="h-px w-6 bg-accent" aria-hidden />
             مشاور انتخاب دستگاه
           </p>
-          <p className="text-lg font-extrabold">دستگاه مورد نیازتان را پیدا کنید</p>
+          <p className="text-base font-extrabold sm:text-lg">دستگاه مورد نیازتان را پیدا کنید</p>
         </div>
         <p className="text-xs text-muted">
           لازم نیست همه را پر کنید — هر پاسخ، فهرست را دقیق‌تر می‌کند.

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import MobileHeroFrame from "@/components/home/MobileHeroFrame";
 import ProductVisual from "@/components/ui/ProductVisual";
 import { buttonVariants } from "@/components/ui/button";
 import type { HomeSettings } from "@/lib/site";
@@ -18,6 +19,8 @@ type Banner = Pick<
   | "stats"
   | "heroImage"
   | "heroImageMobile"
+  | "heroImageMobile2"
+  | "heroImageMobile3"
   | "heroLink"
   | "heroOverlay"
 >;
@@ -48,48 +51,33 @@ export default function HeroBanner({ banner }: { banner: Banner }) {
 }
 
 /**
- * بنر موبایل: قاب کوتاه ۲۲۴ پیکسلی (نصف بنر متنی قبلی)، تیتر و یک دکمه.
+ * بنر موبایل: قاب ۸ به ۵ (حدود ۲۲۴ پیکسل روی گوشی)، تیتر و یک دکمه.
  *
- * عکس از «عکس بنر (موبایل)»، وگرنه همان عکس دسکتاپ — در قاب بریده می‌شود و
- * سایه تیره سمت متن، تیتر سفید را روی هر عکسی خوانا نگه می‌دارد. بدون عکس،
- * تصویر برداری دستگاه روی زمینه سرمه‌ای.
+ * تا سه عکس از پنل («عکس ۱/۲/۳ بنر موبایل») که پشت سر هم عوض می‌شوند؛
+ * هیچ‌کدام نباشد، عکس دسکتاپ؛ آن هم نباشد، تصویر برداری دستگاه روی زمینه
+ * سرمه‌ای. سایه تیره سمت متن، تیتر سفید را روی هر عکسی خوانا نگه می‌دارد.
  *
- * اگر «متن روی بنر» خاموش باشد (متن داخل خود عکس است)، عکس کامل و با نسبت
- * خودش نشان داده می‌شود؛ بریدنش متن داخل عکس را می‌برید.
+ * «متن روی بنر» خاموش باشد (متن داخل خود عکس‌هاست): بدون تیتر و سایه، و
+ * کل قاب لینک می‌شود. عکس‌ها را ۱۲۰۰×۷۵۰ بگذارید تا بریده نشوند.
  */
 function MobileHero({ banner }: { banner: Banner }) {
-  const src = banner.heroImageMobile || banner.heroImage;
   const title = `${banner.heroTitleTop} ${banner.heroTitleAccent}`;
+  const mobile = [banner.heroImageMobile, banner.heroImageMobile2, banner.heroImageMobile3].filter(Boolean);
+  const images = mobile.length ? mobile : banner.heroImage ? [banner.heroImage] : [];
 
-  if (src && !banner.heroOverlay) {
-    // eslint-disable-next-line @next/next/no-img-element
-    const image = <img src={src} alt={title} fetchPriority="high" className="block h-auto w-full" />;
+  if (images.length && !banner.heroOverlay) {
     return (
       <section className="px-3 pt-3 sm:hidden">
         <h1 className="sr-only">{title}</h1>
-        {banner.heroLink ? (
-          <Link href={banner.heroLink} className="block overflow-hidden rounded-2xl">
-            {image}
-          </Link>
-        ) : (
-          <div className="overflow-hidden rounded-2xl">{image}</div>
-        )}
+        <MobileHeroFrame images={images} alt={title} link={banner.heroLink || undefined} />
       </section>
     );
   }
 
   return (
     <section className="px-3 pt-3 sm:hidden">
-      <div className="relative isolate h-56 overflow-hidden rounded-2xl bg-deep">
-        {src ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src}
-            alt=""
-            fetchPriority="high"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
-          />
-        ) : (
+      <MobileHeroFrame images={images} alt={title}>
+        {images.length === 0 && (
           <ProductVisual
             kind="floor-scrubbers"
             variant="ride-on"
@@ -97,23 +85,23 @@ function MobileHero({ banner }: { banner: Banner }) {
             tone="deep"
             ratio="h-full"
             label={banner.heroTitleTop}
-            className="absolute! inset-y-0 -end-[20%] -z-10 w-[85%]"
+            className="absolute! inset-y-0 -end-[20%] -z-20 w-[85%]"
           />
         )}
         {/* سایه از سمت متن: تیتر سفید روی عکس روشن هم خوانا بماند. */}
         <span
           className={cn(
             "absolute inset-0 -z-10 ltr:bg-linear-to-r rtl:bg-linear-to-l",
-            src ? "from-black/75 via-black/45 to-black/5" : "from-deep via-deep/85 to-transparent",
+            images.length ? "from-black/75 via-black/45 to-black/5" : "from-deep via-deep/85 to-transparent",
           )}
           aria-hidden
         />
 
         <div className="flex h-full max-w-[68%] flex-col justify-center px-5">
           {banner.heroEyebrow && (
-            <p className="mb-2 truncate text-[11px] font-bold text-white/70">{banner.heroEyebrow}</p>
+            <p className="mb-1.5 truncate text-[10.5px] font-bold text-white/70">{banner.heroEyebrow}</p>
           )}
-          <h1 className="text-[1.35rem] font-black leading-[1.4] text-white">
+          <h1 className="text-[1.15rem] font-black leading-[1.45] text-white">
             <span className="block">{banner.heroTitleTop}</span>
             <span className="block text-[#8fbcff]">{banner.heroTitleAccent}</span>
           </h1>
@@ -121,13 +109,13 @@ function MobileHero({ banner }: { banner: Banner }) {
             href={banner.heroPrimaryHref}
             className={cn(
               buttonVariants({ variant: "accent" }),
-              "mt-4 w-fit rounded-full px-4 py-2.5 text-[13px]",
+              "mt-3.5 w-fit rounded-full px-4 py-2 text-[12.5px]",
             )}
           >
             {banner.heroPrimaryLabel}
           </Link>
         </div>
-      </div>
+      </MobileHeroFrame>
     </section>
   );
 }
