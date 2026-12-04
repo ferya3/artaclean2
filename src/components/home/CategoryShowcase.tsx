@@ -1,0 +1,110 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+
+import ReadingMorphCard, { type ReadingScene, type ReadingStat } from "@/components/ui/reading-morph-card";
+import { cn } from "@/lib/utils";
+
+export type CategoryShowcaseItem = {
+  slug: string;
+  name: string;
+  latin: string;
+  blurb: string;
+  stats: ReadingStat[];
+  /** یک عکس برای هر دسته. */
+  scene: ReadingScene;
+};
+
+const LABELS = {
+  card: "کارت دسته",
+  previous: "دسته قبلی",
+  next: "دسته بعدی",
+  scene: (i: number, n: number) => `دسته ${i} از ${n}`,
+};
+
+/**
+ * دسته‌بندی صفحه اصلی روی موبایل: یک کادر، نه ردیفی از کارت‌ها.
+ *
+ * بالای کادر نام دسته‌ها به شکل برچسب‌های کشیدنی است؛ لمس هر برچسب همان
+ * دسته را در همان کادر می‌آورد (عکس می‌لغزد، نام و آمار عوض می‌شود). کشیدن
+ * انگشت به چپ و راست روی کادر هم دسته بعدی/قبلی را می‌آورد. لمس خود کادر
+ * پشت کارت را باز می‌کند: توضیح دسته و دکمه «مشاهده محصولات».
+ *
+ * هر دسته یک عکس دارد، و فقط عکس دسته فعلی و دو همسایه‌اش دانلود می‌شود.
+ * فشردگی پشت کارت و حذف blur در globals.css زیر `.cat-morph` است.
+ */
+export default function CategoryShowcase({ items }: { items: CategoryShowcaseItem[] }) {
+  const router = useRouter();
+  const [index, setIndex] = useState(0);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  const item = items[index];
+
+  // برچسب فعال همیشه در دید بماند — فقط نوار برچسب‌ها افقی اسکرول می‌شود،
+  // نه خود صفحه (scrollIntoView صفحه را هم عمودی جابه‌جا می‌کرد).
+  useEffect(() => {
+    const bar = chipsRef.current;
+    const chip = bar?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    if (!bar || !chip) return;
+    const barBox = bar.getBoundingClientRect();
+    const chipBox = chip.getBoundingClientRect();
+    const offset = chipBox.left + chipBox.width / 2 - (barBox.left + barBox.width / 2);
+    bar.scrollBy({ left: offset, behavior: "smooth" });
+  }, [index]);
+
+  if (!item) return null;
+
+  return (
+    <div>
+      <div
+        ref={chipsRef}
+        role="tablist"
+        aria-label="دسته‌ها"
+        data-lenis-prevent-horizontal
+        className="-mx-4 mb-4 flex gap-2 overflow-x-auto overscroll-x-contain px-4 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {items.map((c, i) => (
+          <button
+            key={c.slug}
+            type="button"
+            role="tab"
+            data-index={i}
+            aria-selected={i === index}
+            onClick={() => setIndex(i)}
+            className={cn(
+              "shrink-0 rounded-full border px-4 py-2 text-[13px] font-bold transition-colors",
+              i === index
+                ? "border-accent bg-accent text-white shadow-[0_8px_18px_-10px] shadow-accent"
+                : "border-line bg-surface text-ink/75",
+            )}
+          >
+            {c.name}
+          </button>
+        ))}
+      </div>
+
+      <ReadingMorphCard
+        className="cat-morph"
+        title={item.name}
+        author={item.latin}
+        synopsis={item.blurb}
+        stats={item.stats}
+        scenes={items.map((c) => c.scene)}
+        index={index}
+        onIndexChange={setIndex}
+        swipe
+        resumeLabel="مشاهده محصولات"
+        onResume={() => router.push(`/products/${item.slug}`)}
+        width="100%"
+        height="326px"
+        fontHref={null}
+        labels={LABELS}
+        loading="lazy"
+        titleSize={[21, 21]}
+        restTitle="bottom"
+        restButton={false}
+        omega={11}
+      />
+    </div>
+  );
+}

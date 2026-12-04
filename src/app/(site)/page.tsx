@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import QuickAdvisor from "@/components/advisor/QuickAdvisor";
 import BrandStrip from "@/components/home/BrandStrip";
-import CategoryMorphRail, { type CategoryMorphItem } from "@/components/home/CategoryMorphRail";
+import CategoryShowcase, { type CategoryShowcaseItem } from "@/components/home/CategoryShowcase";
 import CategoryRow from "@/components/home/CategoryRow";
 import HeroBanner from "@/components/home/HeroBanner";
 import Highlights from "@/components/home/Highlights";
@@ -68,16 +68,13 @@ export default function HomePage() {
     .filter((row) => row.products.length > 0)
     .slice(0, chosen.length ? undefined : 3);
 
-  // کارت‌های دورو دسته روی موبایل: آمار و عکس‌ها. عکس‌ها به ترتیب: عکس دسته
-  // از پنل، عکس محصولات همان دسته، بعد عکس پیش‌فرض — حداکثر چهار.
+  // کادر دسته‌ها روی موبایل: یک عکس برای هر دسته — عکس دسته از پنل، وگرنه
+  // عکس یکی از محصولاتش، وگرنه عکس پیش‌فرض.
   const dash = (n: number) => (n > 0 ? fa(n) : "—");
-  const morphItems: CategoryMorphItem[] = categories.map((c) => {
+  const showcaseItems: CategoryShowcaseItem[] = categories.map((c) => {
     const items = all.filter((p) => p.category === c.slug);
-    const uploaded = [c.image, ...items.map((p) => p.image)].filter((src): src is string => Boolean(src));
-    const scenes = [
-      ...uploaded.map((src) => ({ src, alt: c.name })),
-      ...stockScenes(c.slug),
-    ].slice(0, 4);
+    const uploaded = [c.image, ...items.map((p) => p.image)].find((src): src is string => Boolean(src));
+    const scene = uploaded ? { src: uploaded, alt: c.name } : stockScenes(c.slug)[0];
     return {
       slug: c.slug,
       name: c.name,
@@ -93,7 +90,7 @@ export default function HomePage() {
         },
         { value: "رایگان", label: "مشاوره", restOnly: true },
       ],
-      scenes,
+      scene,
     };
   });
 
@@ -145,9 +142,9 @@ export default function HomePage() {
               </Link>
             }
           />
-          {/* موبایل: کارت‌های دورو؛ از sm به بالا همان کاروسل قبلی. */}
+          {/* موبایل: یک کادر با برچسب دسته‌ها؛ از sm به بالا همان کاروسل قبلی. */}
           <div className="sm:hidden">
-            <CategoryMorphRail items={morphItems} />
+            <CategoryShowcase items={showcaseItems} />
           </div>
           <Carousel
             label={home.categoriesTitle}

@@ -38,7 +38,11 @@ import * as React from "react"
  *   `restButton={false}` keeps the button off the dark face (it fades in on
  *   the light one), `omega` sets the spring speed. With equal title sizes
  *   the title's font size is never touched mid-flight, so its text is not
- *   re-shaped every frame (costly for Arabic-script text on phones).
+ *   re-shaped every frame (costly for Arabic-script text on phones);
+ * - `index` / `onIndexChange` let a parent drive the scene (e.g. one scene
+ *   per item, with the text props following it), `swipe` turns a sideways
+ *   swipe into next/previous, and `loading="lazy"` only fetches the
+ *   current scene and its neighbours.
  */
 
 export interface ReadingStat {
@@ -91,6 +95,12 @@ export interface ReadingMorphCardProps {
   restButton?: boolean
   /** Spring stiffness (rad/s); higher is faster. */
   omega?: number
+  /** Controlled scene index (0-based). Leave undefined to let the card keep its own. */
+  index?: number
+  /** Called with the new 0-based scene index on arrows, dots, keys and swipes. */
+  onIndexChange?: (index: number) => void
+  /** Swipe sideways on touch to change scene (the card then only pans vertically). */
+  swipe?: boolean
   className?: string
 }
 
@@ -262,6 +272,9 @@ export default function ReadingMorphCard({
   restTitle = "top",
   restButton = true,
   omega = OMEGA,
+  index: indexProp,
+  onIndexChange,
+  swipe = false,
   className,
 }: ReadingMorphCardProps) {
   const [titleRest, titleOpen] = titleSize
@@ -520,16 +533,44 @@ export default function ReadingMorphCard({
     return () => document.removeEventListener("pointerdown", onDown)
   }, [tapped])
 
-  const go = (d: number) => setIndex((i) => i + d)
-  const goTo = (j: number) =>
-    setIndex((i) => {
-      const cur = ((i % n) + n) % n
-      let d = j - cur
-      if (d > n / 2) d -= n
-      if (d < -n / 2) d += n
-      return i + d
+  const mod = (i: number) => ((i % n) + n) % n
+  // The internal index is unbounded, so the ring always slides the short way
+  // round (9 -> 10, not 9 -> 0); a controlled index is mapped onto it.
+  const toward = (i: number, j: number) => {
+    let d = j - mod(i)
+    if (d > n / 2) d -= n
+    if (d < -n / 2) d += n
+    return i + d
+  }
+  const controlled = indexProp !== undefined
+  React.useEffect(() => {
+    if (indexProp === undefined) return
+    setIndex((i) => (mod(i) === mod(indexProp) ? i : toward(i, mod(indexProp))))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [indexProp, n])
+  const go = (d: number) => {
+    if (onIndexChange) onIndexChange(mod(index + d))
+    if (!controlled) setIndex((i) => i + d)
+  }
+  const goTo = (j: number) => {
+    if (onIndexChange) onIndexChange(mod(j))
+    if (!controlled) setIndex((i) => toward(i, j))
+  }
+  const current = mod(index)
+
+  // Lazy: fetch the current scene and its neighbours, and keep whatever has loaded.
+  const [wanted, setWanted] = React.useState<Set<number>>(() => new Set([0, 1 % n, mod(-1)]))
+  React.useEffect(() => {
+    if (loading !== "lazy") return
+    setWanted((w) => {
+      const next = [current, mod(current + 1), mod(current - 1)]
+      if (next.every((j) => w.has(j))) return w
+      return new Set([...w, ...next])
     })
-  const current = ((index % n) + n) % n
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, loading])
+
+  const swipeStart = React.useRef<{ x: number; y: number } | null>(null)
 
   const stop = (e: React.SyntheticEvent) => e.stopPropagation()
 
@@ -548,7 +589,7 @@ export default function ReadingMorphCard({
     <div
       ref={cardRef}
       className={"rmc-card" + (restTitle === "bottom" ? " rmc-card-bottom" : "") + (className ? " " + className : "")}
-      style={{ width, height }}
+      style={{ width, height, touchAction: swipe ? "pan-y" : undefined }}
       tabIndex={0}
       role="group"
       aria-roledescription={labels.card}
@@ -556,9 +597,21 @@ export default function ReadingMorphCard({
       data-open={isOpen ? "true" : "false"}
       onPointerEnter={(e) => { if (e.pointerType === "mouse") setHovered(true) }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") setHovered(false) }}
+      onPointerDown={(e) => { swipeStart.current = { x: e.clientX, y: e.clientY } }}
       onPointerUp={(e) => {
         if (e.pointerType === "mouse") return
         if ((e.target as Element).closest("button")) return
+        const st = swipeStart.current
+        swipeStart.current = null
+        if (swipe && st) {
+          const dx = e.clientX - st.x
+          const dy = e.clientY - st.y
+          if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            // Dragging toward the side the next scene comes from brings it in.
+            go(dx > 0 ? leftStep : -leftStep)
+            return
+          }
+        }
         setTapped((v) => !v)
       }}
       onFocus={(e) => {
@@ -621,12 +674,12 @@ export default function ReadingMorphCard({
             key={sc.src + j}
             ref={(el) => { L.slides[j] = el }}
             className="rmc-slide"
-            src={sc.src}
+            src={loading !== "lazy" || wanted.has(j) ? sc.src : undefined}
             alt={j === current ? sc.alt : ""}
             aria-hidden={j === current ? undefined : true}
             width={1536}
             height={1024}
-            loading={loading}
+            loading="eager"
             decoding="async"
             draggable={false}
             style={{ maxWidth: "none", width: "100%", height: "100%" }}
