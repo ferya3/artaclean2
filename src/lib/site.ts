@@ -76,6 +76,8 @@ export interface HomeSettings {
   categoriesEyebrow: string;
   categoriesTitle: string;
   categoriesLead: string;
+  /** عکس تمام‌عرض بالای «محصولات منتخب»، فقط موبایل. خالی = عکس پیش‌فرض سایت. */
+  featuredImage: string;
   featuredEyebrow: string;
   featuredTitle: string;
   featuredLead: string;
@@ -86,8 +88,6 @@ export interface HomeSettings {
   solutionsLead: string;
   trustEyebrow: string;
   trustTitle: string;
-  /** عکس تمام‌عرض بالای «چرا ما»، فقط موبایل. خالی = عکس پیش‌فرض سایت. */
-  trustImage: string;
   trust: { title: string; body: string }[];
   projectsEyebrow: string;
   projectsTitle: string;
@@ -184,6 +184,7 @@ export const defaultHome: HomeSettings = {
   categoriesEyebrow: "محصولات",
   categoriesTitle: "دسته‌بندی تجهیزات",
   categoriesLead: "اگر می‌دانید دنبال چه نوع دستگاهی هستید، از اینجا شروع کنید.",
+  featuredImage: "",
   featuredEyebrow: "منتخب",
   featuredTitle: "پرکاربردترین دستگاه‌ها",
   featuredLead: "مدل‌هایی که بیشترین تناسب را با سایت‌های صنعتی ایران داشته‌اند.",
@@ -192,7 +193,6 @@ export const defaultHome: HomeSettings = {
   solutionsTitle: "اگر مدل دستگاه را نمی‌دانید، از مسئله شروع کنید",
   solutionsLead: "هر صنعت، ترکیب آلودگی و محدودیت خودش را دارد. راهکار را از همان‌جا می‌بندیم.",
   trustEyebrow: "چرا ما",
-  trustImage: "",
   trustTitle: "خرید دستگاه صنعتی، نقطه پایان معامله نیست؛ نقطه شروع رابطه است",
   trust: [
     {
