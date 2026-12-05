@@ -5,6 +5,7 @@ import path from "node:path";
 import { seedRows } from "@/lib/content/seed";
 
 import { migrateToV3, migrateToV4, migrateToV5 } from "./migrations";
+import { DATA_DIR, DB_PATH } from "./paths";
 
 /**
  * اتصال SQLite.
@@ -12,18 +13,10 @@ import { migrateToV3, migrateToV4, migrateToV5 } from "./migrations";
  * از node:sqlite خود Node استفاده می‌شود — بدون وابستگی بومی، بدون مرحله
  * کامپایل هنگام نصب، و بدون چیزی که روی ارتقای Node بشکند.
  *
- * فایل دیتابیس عمداً بیرون از پوشه پروژه قابل تنظیم است (DATABASE_PATH):
- * اگر داخل .next یا public بماند، یک build یا deploy آن را پاک می‌کند.
+ * مسیر فایل و پوشه داده در ./paths است (DATABASE_PATH).
  */
 
-const DB_PATH = process.env.DATABASE_PATH ?? path.join(process.cwd(), "data", "artaclean.db");
-
-/**
- * پوشه داده زمان اجرا — کنار فایل دیتابیس.
- * تصاویر آپلودی هم همین‌جا می‌روند تا دیتابیس و رسانه با هم پشتیبان‌گیری و
- * جابه‌جا شوند و هیچ‌کدام با یک deploy از بین نروند.
- */
-export const DATA_DIR = path.dirname(DB_PATH);
+export { DATA_DIR };
 
 let instance: DatabaseSync | null = null;
 

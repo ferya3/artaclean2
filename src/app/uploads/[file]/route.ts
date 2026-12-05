@@ -1,9 +1,8 @@
 import fs from "node:fs/promises";
 import path from "node:path";
-import sharp from "sharp";
 
-import { LEGACY_UPLOAD_DIR, UPLOAD_DIR, UPLOAD_NAME } from "@/lib/images";
 import { RESPONSIVE_WIDTHS } from "@/lib/responsive";
+import { LEGACY_UPLOAD_DIR, UPLOAD_DIR, UPLOAD_NAME } from "@/lib/upload-paths";
 
 /**
  * سرو تصاویر آپلودی.
@@ -61,6 +60,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ file
     }
     const original = await readOriginal(file);
     if (!original) return new Response("Not found", { status: 404 });
+    // sharp (کتابخانه بومی) فقط همین‌جا و فقط بار اول هر اندازه بار می‌شود.
+    // قبلاً بالای فایل import می‌شد و اولین درخواست بعد از هر ری‌استارت سرور —
+    // حتی برای نسخه‌ای که روی دیسک آماده است — منتظر بار شدنش می‌ماند؛ عکس
+    // بنر موبایل (LCP) از همین route می‌آید.
+    const { default: sharp } = await import("sharp");
     const data = await sharp(original).resize({ width, withoutEnlargement: true }).webp({ quality: 74 }).toBuffer();
     // نوشتن در فایل موقت و rename: دو درخواست هم‌زمان فایل نیمه‌کاره نمی‌سازند.
     try {
