@@ -32,6 +32,7 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
             site={{
               logo: site.logo,
               brandName: site.brandName,
+              brandLatin: site.brandLatin,
               brandShort: site.brandShort,
               phone: site.phone,
               phoneDisplay: site.phoneDisplay,

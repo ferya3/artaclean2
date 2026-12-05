@@ -3,6 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { getRow, listRows } from "@/lib/db/content";
+import { siteSettings } from "@/lib/site";
 import type {
   Article,
   Brand,
@@ -470,7 +471,8 @@ export const searchCorpus = cache(() => ({
   articles: getArticles(),
   parts: getParts(),
   services: getServices(),
-  brands: getBrands(),
+  // بخش برندها خاموش: نه نتیجه‌ی «برندها»، نه جست‌وجو بر اساس نام برند.
+  brands: siteSettings().brandsEnabled ? getBrands() : [],
 }));
 
 /* ──────────────────────────────────────────── نسخه شامل پیش‌نویس */

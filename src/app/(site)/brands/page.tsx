@@ -4,6 +4,8 @@ import Link from "next/link";
 import { Breadcrumbs, PageHeader } from "@/components/ui/Primitives";
 import { getBrands, getPage, getProducts } from "@/lib/content";
 import { fa } from "@/lib/format";
+import { brandsEnabled } from "@/lib/site";
+import { notFound } from "next/navigation";
 
 export function generateMetadata(): Metadata {
   const page = getPage("brands");
@@ -11,6 +13,8 @@ export function generateMetadata(): Metadata {
 }
 
 export default function BrandsPage() {
+  // بخش برندها خاموش: صفحه وجود ندارد (تنظیمات سایت ← هویت).
+  if (!brandsEnabled()) notFound();
   const page = getPage("brands");
   const brands = getBrands();
   const counts = getProducts().reduce<Record<string, number>>((acc, p) => {

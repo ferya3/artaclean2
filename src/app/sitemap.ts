@@ -8,6 +8,7 @@ import {
   getProducts,
   getServices,
 } from "@/lib/content";
+import { brandsEnabled } from "@/lib/site";
 
 const BASE = process.env.SITE_URL ?? "https://example.com";
 
@@ -19,7 +20,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/products",
     "/solutions",
     "/advisor",
-    "/brands",
     "/services",
     "/knowledge",
     "/spare-parts",
@@ -53,8 +53,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified: now,
       priority: 0.8,
     })),
-    ...getBrands().map((b) => ({
-      url: `${BASE}/brands/${b.slug}`,
+    ...(brandsEnabled() ? ["/brands", ...getBrands().map((b) => `/brands/${b.slug}`)] : []).map((path) => ({
+      url: `${BASE}${path}`,
       lastModified: now,
       priority: 0.6,
     })),

@@ -42,6 +42,9 @@ const BY_CATEGORY: Record<string, StockScene[]> = {
   "robotic-cleaning": [ROBOT, OFFICE_FLOOR],
   "cleaning-chemicals": [SPRAY, SPRAY_2],
   accessories: [GLOVES, WIPING],
+  // دسته‌های فروشگاه از نسخه‌ی ۳ — ورودی ساختمان و بهداشت.
+  "shoe-polishers": [LOBBY, OFFICE_FLOOR],
+  "shoe-cover-dispensers": [WIPING, BATHROOM],
 };
 
 /**

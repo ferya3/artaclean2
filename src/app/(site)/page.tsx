@@ -3,7 +3,6 @@ import Link from "next/link";
 import QuickAdvisor from "@/components/advisor/QuickAdvisor";
 import BrandStrip from "@/components/home/BrandStrip";
 import CategoryShowcase, { type CategoryShowcaseItem } from "@/components/home/CategoryShowcase";
-import CategoryRow from "@/components/home/CategoryRow";
 import FeaturedCoverflow from "@/components/home/FeaturedCoverflow";
 import HeroBanner from "@/components/home/HeroBanner";
 import TrustWheel from "@/components/home/TrustWheel";
@@ -28,7 +27,7 @@ import {
   toCardData,
 } from "@/lib/content";
 import { articleKindLabels } from "@/lib/data/knowledge";
-import { homeSettings } from "@/lib/site";
+import { brandsEnabled, homeSettings } from "@/lib/site";
 import { stockScenes, TRUST_STOCK } from "@/lib/category-stock";
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
@@ -52,7 +51,12 @@ export default function HomePage() {
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map(toCardData);
 
-  const brandNames = Object.fromEntries(brands.map((b) => [b.slug, b.name]));
+  // بخش برندها خاموش: نه نوار برند، نه نام برند روی کارت‌ها.
+  const brandsOn = brandsEnabled();
+  const brandNames: Record<string, string> = brandsOn
+    ? Object.fromEntries(brands.map((b) => [b.slug, b.name]))
+    : {};
+  const categorySlugs = new Set(categories.map((c) => c.slug));
 
   const serviceCards = services.map((s) => (
     <Link key={s.slug} href={`/services/${s.slug}`} className="card card-hover group block h-full p-4 lg:p-6">
@@ -63,23 +67,6 @@ export default function HomePage() {
       <p className="mt-2.5 hidden text-sm leading-7 text-muted sm:block">{s.blurb}</p>
     </Link>
   ));
-
-  // ردیف دسته‌ها: یا همان‌هایی که مدیر انتخاب کرده، به همان ترتیب؛ یا اگر
-  // چیزی انتخاب نشده، سه دسته اولی که محصول دارند. دسته بی‌محصول هرگز ردیف
-  // خالی نمی‌گیرد.
-  const chosen = home.rowCategories
-    .map((slug) => categories.find((c) => c.slug === slug))
-    .filter((c): c is NonNullable<typeof c> => Boolean(c));
-  const rows = (chosen.length ? chosen : categories)
-    .map((category) => ({
-      category,
-      products: all
-        .filter((p) => p.category === category.slug)
-        .slice(0, 5)
-        .map(toCardData),
-    }))
-    .filter((row) => row.products.length > 0)
-    .slice(0, chosen.length ? undefined : 3);
 
   // کادر دسته‌ها روی موبایل: یک عکس برای هر دسته — عکس دسته از پنل، وگرنه
   // عکس یکی از محصولاتش، وگرنه عکس پیش‌فرض.
@@ -95,7 +82,10 @@ export default function HomePage() {
       blurb: c.blurb,
       stats: [
         { value: dash(items.length), label: "مدل" },
-        { value: dash(new Set(items.map((p) => p.brand)).size), label: "برند" },
+        // بخش برندها خاموش: آمار برند معنا ندارد.
+        brandsOn
+          ? { value: dash(new Set(items.map((p) => p.brand)).size), label: "برند" }
+          : { value: "سراسر کشور", label: "ارسال" },
         {
           value: dash(new Set(items.flatMap((p) => p.applications.map((a) => a.industry))).size),
           label: "صنعت",
@@ -117,18 +107,8 @@ export default function HomePage() {
         <HeroBanner banner={home} />
       </div>
       <Highlights items={home.highlights} />
-      <BrandStrip title={home.brandsTitle} brands={brands} />
+      {brandsOn && <BrandStrip title={home.brandsTitle} brands={brands} />}
 
-      {/* ═══════════════════════ ۰۲ — ردیف دسته‌ها: کاشی + پنج محصول */}
-      {rows.length > 0 && (
-        <div className="shell space-y-4 lg:space-y-6">
-          {rows.map((row) => (
-            <Reveal key={row.category.slug}>
-              <CategoryRow category={row.category} products={row.products} brandNames={brandNames} />
-            </Reveal>
-          ))}
-        </div>
-      )}
 
       {/* ══════════════════════════════════════ ۰۳ — مشاور انتخاب دستگاه */}
       <div className="shell pt-10 max-sm:-order-8 max-sm:pt-4 lg:pt-16">
@@ -262,7 +242,8 @@ export default function HomePage() {
                   {/* پاورقی به کف کارت سنجاق می‌شود تا خط جداکننده در کل ردیف هم‌تراز بماند */}
                   <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-4 text-xs text-white/40 lg:pt-5">
                     <span>
-                      {fa(industry.problems.length)} مسئله رایج · {fa(industry.recommendedCategories.length)} دسته
+                      {fa(industry.problems.length)} مسئله رایج ·{" "}
+                      {fa(industry.recommendedCategories.filter((c) => categorySlugs.has(c)).length)} دسته
                     </span>
                     <span className="text-accent transition-transform duration-300 group-hover:-translate-x-1">←</span>
                   </div>

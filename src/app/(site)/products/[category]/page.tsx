@@ -14,6 +14,7 @@ import {
   toCardData,
 } from "@/lib/content";
 import { buttonVariants } from "@/components/ui/button";
+import { brandsEnabled } from "@/lib/site";
 
 type Params = { params: Promise<{ category: string }> };
 
@@ -34,12 +35,15 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function CategoryPage({ params }: Params) {
   const { category } = await params;
-  const cat = getCategory(category);
-  if (!cat) notFound();
+  const found = getCategory(category);
+  if (!found) notFound();
+  // بخش برندها خاموش: فیلتر برند هم نیست.
+  const brandsOn = brandsEnabled();
+  const cat = brandsOn ? found : { ...found, filters: found.filters.filter((f) => f !== "brand") };
 
   const items = productsByCategory(cat.slug).map(toCardData);
   const guide = cat.buyingGuide ? getArticle(cat.buyingGuide) : undefined;
-  const brands = getBrands().map((b) => ({ slug: b.slug, name: b.name }));
+  const brands = brandsOn ? getBrands().map((b) => ({ slug: b.slug, name: b.name })) : [];
 
   return (
     <>

@@ -8,6 +8,7 @@ import { getBrand, getBrands, getParts, productsByBrand, toCardData } from "@/li
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { brandsEnabled } from "@/lib/site";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 export default async function BrandPage({ params }: Params) {
   const { slug } = await params;
   const brand = getBrand(slug);
-  if (!brand) notFound();
+  // بخش برندها خاموش: صفحه وجود ندارد (تنظیمات سایت ← هویت).
+  if (!brand || !brandsEnabled()) notFound();
 
   const items = productsByBrand(brand.slug).map(toCardData);
   const models = new Set(items.map((i) => i.slug));

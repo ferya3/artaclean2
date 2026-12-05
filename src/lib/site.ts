@@ -23,6 +23,14 @@ export interface SiteSettings {
   /** لوگوی هدر. نبودش یعنی نشان کوتاه + نام برند به‌صورت نوشته. */
   logo: string;
   brandName: string;
+  /** نام لاتین برند؛ زیر نام فارسی در لوگوی نوشته‌ای. خالی = نمایش داده نمی‌شود. */
+  brandLatin: string;
+  /**
+   * بخش برندها (برندهای دیگری که فروخته می‌شوند). خاموش: نوار برند صفحه
+   * اصلی، لینک‌های منو و فوتر، صفحه‌های /brands، فیلتر برند و نام برند روی
+   * کارت‌ها پنهان می‌شوند. داده‌ی برندها در پنل می‌ماند.
+   */
+  brandsEnabled: boolean;
   brandShort: string;
   description: string;
   /** شماره برای لینک tel: — فقط رقم و +. */
@@ -65,11 +73,6 @@ export interface HomeSettings {
   /** نوار مزایا زیر بنر. icon یکی از کلیدهای HIGHLIGHT_ICONS است. */
   highlights: { icon: string; title: string; body: string }[];
   brandsTitle: string;
-  /**
-   * دسته‌هایی که در صفحه اصلی ردیف «کاشی + محصولات» می‌گیرند، به همین ترتیب.
-   * خالی یعنی خودکار: سه دسته اول که محصول دارند.
-   */
-  rowCategories: string[];
   categoriesEyebrow: string;
   categoriesTitle: string;
   categoriesLead: string;
@@ -116,7 +119,9 @@ export interface NavSettings {
 export const defaultSite: SiteSettings = {
   layout: "boxed",
   logo: "",
-  brandName: "آرتا کلین",
+  brandName: "آرتاکلین",
+  brandLatin: "Artaclean",
+  brandsEnabled: false,
   brandShort: "AC",
   description:
     "تأمین تجهیزات نظافت صنعتی، مشاوره انتخاب دستگاه بر اساس شرایط واقعی سایت، و پشتیبانی فنی و قطعات پس از فروش.",
@@ -176,7 +181,6 @@ export const defaultHome: HomeSettings = {
     },
   ],
   brandsTitle: "برندهای ما",
-  rowCategories: [],
   categoriesEyebrow: "محصولات",
   categoriesTitle: "دسته‌بندی تجهیزات",
   categoriesLead: "اگر می‌دانید دنبال چه نوع دستگاهی هستید، از اینجا شروع کنید.",
@@ -296,3 +300,9 @@ function merge<T extends object>(key: string, defaults: T): T {
 export const siteSettings = cache((): SiteSettings => merge("site", defaultSite));
 export const homeSettings = cache((): HomeSettings => merge("home", defaultHome));
 export const navSettings = cache((): NavSettings => merge("nav", defaultNav));
+
+/** آیا بخش برندها روشن است؟ — siteSettings().brandsEnabled. */
+export const brandsEnabled = () => siteSettings().brandsEnabled;
+
+/** لینکی که به بخش برندها می‌رود (و با خاموش بودنش باید پنهان شود). */
+export const isBrandsHref = (href: string) => href === "/brands" || href.startsWith("/brands/");

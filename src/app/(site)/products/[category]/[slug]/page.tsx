@@ -23,6 +23,7 @@ import {
 import { fa, specValue, toman } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { brandsEnabled, siteSettings } from "@/lib/site";
 
 type Params = { params: Promise<{ category: string; slug: string }> };
 
@@ -56,7 +57,9 @@ export default async function ProductPage({ params }: Params) {
   if (!product) notFound();
 
   const category = getCategory(product.category);
-  const brand = getBrand(product.brand);
+  // بخش برندها خاموش: برند محصول نمایش داده نمی‌شود و برند ساختاریافته
+  // همان برند سایت است.
+  const brand = brandsEnabled() ? getBrand(product.brand) : undefined;
   const related = product.related
     .map((s) => getProduct(s))
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
@@ -74,7 +77,7 @@ export default async function ProductPage({ params }: Params) {
     name: product.name,
     model: product.model,
     description: product.summary,
-    brand: { "@type": "Brand", name: brand?.name ?? product.brand },
+    brand: { "@type": "Brand", name: brand?.name ?? siteSettings().brandName },
     category: category?.name,
     offers: {
       "@type": "Offer",

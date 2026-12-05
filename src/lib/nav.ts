@@ -3,7 +3,7 @@ import "server-only";
 import { cache } from "react";
 
 import { getCategories, getIndustries, getServices } from "@/lib/content";
-import { navSettings } from "@/lib/site";
+import { navSettings, brandsEnabled, isBrandsHref } from "@/lib/site";
 
 /**
  * معماری اطلاعات سایت در یک‌جا — هدر، فوتر و sitemap همه از همین می‌خوانند.
@@ -85,7 +85,8 @@ export const siteNav = cache((): SiteNav => {
     }))
     .filter((g) => g.items.length > 0);
 
-  const primary: NavLink[] = nav.primary.map((item) => ({
+  const brandsOn = brandsEnabled();
+  const primary: NavLink[] = nav.primary.filter((item) => brandsOn || !isBrandsHref(item.href)).map((item) => ({
     label: item.label,
     href: item.href,
     mega: MEGA_KEYS.includes(item.mega as MegaKey) ? (item.mega as MegaKey) : null,
@@ -104,7 +105,10 @@ export const siteNav = cache((): SiteNav => {
       title: "خدمات",
       links: services.map((s) => ({ label: s.name, href: `/services/${s.slug}` })),
     },
-    ...nav.footer,
+    ...nav.footer.map((column) => ({
+      ...column,
+      links: column.links.filter((link) => brandsOn || !isBrandsHref(link.href)),
+    })),
   ].filter((column) => column.links.length > 0);
 
   return {

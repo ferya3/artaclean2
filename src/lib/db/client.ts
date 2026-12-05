@@ -4,6 +4,8 @@ import path from "node:path";
 
 import { seedRows } from "@/lib/content/seed";
 
+import { migrateToV3 } from "./migrations";
+
 /**
  * اتصال SQLite.
  *
@@ -68,7 +70,12 @@ export function db(): DatabaseSync {
  * است و فقط چیزهای تازه ساخته می‌شوند. برای تغییر یک جدول موجود (ALTER)،
  * دستور را در stepUp() و زیر شماره نسخه خودش بگذارید.
  */
-const SCHEMA_VERSION = 2;
+/**
+ * نسخه‌ها:
+ *   ۲ — جدول‌ها و داده‌ی اولیه (seed)
+ *   ۳ — فروشگاه با پنج دسته و نام «آرتاکلین» (migrations.ts)
+ */
+const SCHEMA_VERSION = 3;
 
 function schemaVersion(connection: DatabaseSync): number {
   const row = connection.prepare("PRAGMA user_version").get() as { user_version?: number };
@@ -91,12 +98,17 @@ function migrate(connection: DatabaseSync) {
   try {
     connection.exec("BEGIN IMMEDIATE");
     // بین بررسی اول و گرفتن قفل، ممکن است پروسه دیگری کار را تمام کرده باشد.
-    if (schemaVersion(connection) >= SCHEMA_VERSION) {
+    const from = schemaVersion(connection);
+    if (from >= SCHEMA_VERSION) {
       connection.exec("ROLLBACK");
       return;
     }
+    // پله‌پله: دیتابیس تازه از همه رد می‌شود و دیتابیس قدیمی فقط از
+    // پله‌هایی که ندیده — تا هر دو به یک حالت برسند. seed فقط یک بار: اگر
+    // دوباره اجرا می‌شد، ردیف‌هایی که مدیر پاک کرده برمی‌گشتند.
     connection.exec(SCHEMA);
-    seedContent(connection);
+    if (from < 2) seedContent(connection);
+    if (from < 3) migrateToV3(connection);
     connection.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     connection.exec("COMMIT");
   } catch (error) {

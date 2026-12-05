@@ -15,6 +15,7 @@ import { cn } from "@/lib/utils";
 export interface HeaderSite {
   logo: string;
   brandName: string;
+  brandLatin: string;
   brandShort: string;
   phone: string;
   phoneDisplay: string;
@@ -315,13 +316,26 @@ function Logo({ site, size }: { site: HeaderSite; size: "sm" | "lg" }) {
       >
         {site.brandShort}
       </span>
-      <span
-        className={cn(
-          "font-extrabold tracking-tight text-ink",
-          size === "lg" ? "text-lg lg:text-[22px]" : "text-base",
+      <span className="flex flex-col leading-none">
+        <span
+          className={cn(
+            "font-extrabold tracking-tight text-ink",
+            size === "lg" ? "text-lg lg:text-[22px]" : "text-base",
+          )}
+        >
+          {site.brandName}
+        </span>
+        {site.brandLatin && (
+          <span
+            dir="ltr"
+            className={cn(
+              "mt-1 text-end font-semibold uppercase tracking-[0.18em] text-muted",
+              size === "lg" ? "text-[9px] lg:text-[10px]" : "text-[8px]",
+            )}
+          >
+            {site.brandLatin}
+          </span>
         )}
-      >
-        {site.brandName}
       </span>
     </span>
   );

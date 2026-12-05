@@ -55,6 +55,13 @@ const site: SettingsSchema = {
       title: "هویت",
       fields: [
         { kind: "text", name: "brandName", label: "نام برند" },
+        { kind: "text", name: "brandLatin", label: "نام لاتین برند", dir: "ltr", hint: "زیر نام فارسی، در لوگوی نوشته‌ای." },
+        {
+          kind: "boolean",
+          name: "brandsEnabled",
+          label: "نمایش برندها در سایت",
+          hint: "خاموش: نوار «برندهای ما»، لینک برندها در منو، صفحه‌های برند، فیلتر و نام برند روی کارت‌ها پنهان می‌شوند. برندها در پنل می‌مانند.",
+        },
         {
           kind: "text",
           name: "brandShort",
@@ -232,18 +239,9 @@ const home: SettingsSchema = {
       ],
     },
     {
-      title: "برندها و ردیف دسته‌ها",
-      fields: [
-        { kind: "text", name: "brandsTitle", label: "عنوان بخش برندها", wide: true },
-        {
-          kind: "refs",
-          name: "rowCategories",
-          label: "دسته‌هایی که ردیف می‌گیرند",
-          source: { collection: "categories" },
-          hint: "هر دسته یک ردیف: عکس دسته و پنج محصول اولش. خالی بگذارید تا سه دسته اولِ دارای محصول خودکار نمایش داده شوند.",
-          wide: true,
-        },
-      ],
+      title: "برندها",
+      hint: "نوار «برندهای ما» فقط وقتی دیده می‌شود که «نمایش برندها در سایت» (تنظیمات سایت ← هویت) روشن باشد.",
+      fields: [{ kind: "text", name: "brandsTitle", label: "عنوان بخش برندها", wide: true }],
     },
     {
       title: "بخش دسته‌بندی‌ها",

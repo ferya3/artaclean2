@@ -33,7 +33,7 @@ export default async function LoginPage() {
           <span className="mx-auto grid size-12 place-items-center rounded-xl bg-linear-to-br from-accent to-accent-2 text-sm font-black text-white">
             AC
           </span>
-          <h1 className="mt-5 text-2xl font-black text-white">پنل مدیریت آرتا کلین</h1>
+          <h1 className="mt-5 text-2xl font-black text-white">پنل مدیریت آرتاکلین</h1>
           <p className="mt-2 text-sm text-white/45">برای ادامه وارد شوید.</p>
         </div>
 
