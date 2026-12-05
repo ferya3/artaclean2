@@ -176,7 +176,12 @@ const home: SettingsSchema = {
           emptyText: "خالی",
           wide: true,
         },
-        { kind: "boolean", name: "heroOverlay", label: "متن و دکمه‌ها روی بنر نوشته شود" },
+        {
+          kind: "boolean",
+          name: "heroOverlay",
+          label: "متن و دکمه‌ها روی بنر نوشته شود",
+          hint: "خاموش (پیش‌فرض): بنر فقط عکس است؛ تیتر فقط برای موتور جستجو نوشته می‌شود و دیده نمی‌شود.",
+        },
         {
           kind: "text",
           name: "heroLink",

@@ -67,19 +67,18 @@ export default function HeroBanner({ banner }: { banner: Banner }) {
 function MobileHero({ banner }: { banner: Banner }) {
   const title = `${banner.heroTitleTop} ${banner.heroTitleAccent}`;
   const mobile = [banner.heroImageMobile, banner.heroImageMobile2, banner.heroImageMobile3].filter(Boolean);
-  const own = mobile.length ? mobile : banner.heroImage ? [banner.heroImage] : [];
+  // همیشه سه عکس: عکس‌های مدیر (موبایل، بعد دسکتاپ) و بعد پیش‌فرض‌ها.
+  const images = [...new Set([...mobile, banner.heroImage, ...HERO_STOCK].filter(Boolean))].slice(0, 3);
 
-  if (own.length && !banner.heroOverlay) {
+  // بدون متن (پیش‌فرض): فقط عکس‌ها؛ تیتر فقط برای موتور جستجو و صفحه‌خوان.
+  if (!banner.heroOverlay) {
     return (
       <section className="px-3 pt-3 sm:hidden">
         <h1 className="sr-only">{title}</h1>
-        <MobileHeroFrame images={own} alt={title} link={banner.heroLink || undefined} />
+        <MobileHeroFrame images={images} alt={title} link={banner.heroLink || undefined} />
       </section>
     );
   }
-
-  // همیشه سه عکس: عکس‌های مدیر (موبایل، بعد دسکتاپ) و بعد پیش‌فرض‌ها.
-  const images = [...new Set([...mobile, banner.heroImage, ...HERO_STOCK].filter(Boolean))].slice(0, 3);
 
   return (
     <section className="px-3 pt-3 sm:hidden">
@@ -114,7 +113,24 @@ function MobileHero({ banner }: { banner: Banner }) {
 }
 
 function DesktopHero({ banner }: { banner: Banner }) {
-  if (!banner.heroImage) return <DrawnBanner banner={banner} />;
+  if (!banner.heroImage) {
+    if (banner.heroOverlay) return <DrawnBanner banner={banner} />;
+    // بدون متن و بدون عکس مدیر: عکس پیش‌فرض در قاب عریض — بنر متنی نه.
+    return (
+      <section className="px-4 pt-4">
+        <h1 className="sr-only">
+          {banner.heroTitleTop} {banner.heroTitleAccent}
+        </h1>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={HERO_STOCK[0]}
+          alt=""
+          fetchPriority="high"
+          className="block aspect-[16/9] w-full rounded-2xl object-cover lg:aspect-[12/5]"
+        />
+      </section>
+    );
+  }
 
   // بنر طراحی‌شده (بدون متن روی آن) با ارتفاع خود عکس نشان داده می‌شود —
   // متنش داخل عکس است و نباید بریده شود. ولی عکس محیطی زیر متن معمولاً ۴:۳

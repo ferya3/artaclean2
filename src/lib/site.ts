@@ -157,7 +157,8 @@ export const defaultHome: HomeSettings = {
   heroImageMobile2: "",
   heroImageMobile3: "",
   heroLink: "",
-  heroOverlay: true,
+  // بنر ساده، فقط عکس؛ تیتر فقط برای موتور جستجو. از پنل روشن می‌شود.
+  heroOverlay: false,
   highlights: [
     {
       icon: "truck",

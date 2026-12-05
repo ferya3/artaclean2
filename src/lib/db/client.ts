@@ -4,7 +4,7 @@ import path from "node:path";
 
 import { seedRows } from "@/lib/content/seed";
 
-import { migrateToV3 } from "./migrations";
+import { migrateToV3, migrateToV4 } from "./migrations";
 
 /**
  * اتصال SQLite.
@@ -74,8 +74,9 @@ export function db(): DatabaseSync {
  * نسخه‌ها:
  *   ۲ — جدول‌ها و داده‌ی اولیه (seed)
  *   ۳ — فروشگاه با پنج دسته و نام «آرتاکلین» (migrations.ts)
+ *   ۴ — بنر صفحه اصلی بدون متن
  */
-const SCHEMA_VERSION = 3;
+const SCHEMA_VERSION = 4;
 
 function schemaVersion(connection: DatabaseSync): number {
   const row = connection.prepare("PRAGMA user_version").get() as { user_version?: number };
@@ -109,6 +110,7 @@ function migrate(connection: DatabaseSync) {
     connection.exec(SCHEMA);
     if (from < 2) seedContent(connection);
     if (from < 3) migrateToV3(connection);
+    if (from < 4) migrateToV4(connection);
     connection.exec(`PRAGMA user_version = ${SCHEMA_VERSION}`);
     connection.exec("COMMIT");
   } catch (error) {

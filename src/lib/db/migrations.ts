@@ -8,6 +8,25 @@ import type { DatabaseSync } from "node:sqlite";
  * نصب تازه هم پس از seed از همین‌ها رد می‌شود، تا هر دو به یک حالت برسند.
  */
 
+/**
+ * نسخه‌ی ۴: بنر صفحه اصلی بدون متن. پیش‌فرض کد هم همین است، ولی روی سایتی که
+ * تنظیمات صفحه اصلی را یک بار ذخیره کرده، مقدار قدیمی (روشن) در دیتابیس است.
+ */
+export function migrateToV4(connection: DatabaseSync) {
+  const row = connection.prepare("SELECT value FROM settings WHERE key = 'home'").get() as
+    | { value: string }
+    | undefined;
+  if (!row) return;
+  let home: Record<string, unknown>;
+  try {
+    home = JSON.parse(row.value) as Record<string, unknown>;
+  } catch {
+    return;
+  }
+  home.heroOverlay = false;
+  connection.prepare("UPDATE settings SET value = ? WHERE key = 'home'").run(JSON.stringify(home));
+}
+
 /** دسته‌بندی فروشگاه از نسخه‌ی ۳: پنج دسته، به همین ترتیب. */
 const CATALOG_V3 = [
   {
