@@ -10,6 +10,8 @@
  * همین‌جا به‌عنوان fallback تصویر ناموجود باقی می‌ماند.
  */
 
+import { srcSetFor } from "@/lib/responsive";
+
 interface Props {
   kind: string;
   /** برای اسکرابر و سویپر، مدل سرنشین‌دار شکل متفاوتی دارد. */
@@ -36,9 +38,16 @@ interface Props {
    * S500 دیسکی است و S700 رولی، پس باید متفاوت هم دیده شوند.
    */
   brush?: "disc" | "cylindrical" | "orbital" | "none";
+  /** پهنای نمایش عکس برای srcset؛ پیش‌فرض کارت محصول در شبکه. */
+  sizes?: string;
 }
 
-const S = { fill: "none", strokeWidth: 2.4, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const S = {
+  fill: "none",
+  strokeWidth: 2.4,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+} as const;
 
 export default function ProductVisual({
   kind,
@@ -51,6 +60,7 @@ export default function ProductVisual({
   brush = "disc",
   src,
   fit = "cover",
+  sizes = "(max-width: 639px) 70vw, (max-width: 1023px) 45vw, 380px",
 }: Props) {
   const deep = tone === "deep";
   const s = Math.max(0.8, Math.min(1.15, scale));
@@ -63,8 +73,11 @@ export default function ProductVisual({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
+          srcSet={srcSetFor(src)}
+          sizes={sizes}
           alt={label ? `تصویر ${label}` : "تصویر دستگاه"}
           loading="lazy"
+          decoding="async"
           className={`h-full w-full ${fit === "contain" ? "object-contain p-3" : "object-cover"} ${deep ? "" : "bg-surface"}`}
         />
       </div>
@@ -108,14 +121,7 @@ export default function ProductVisual({
         </defs>
 
         {/* سایه زمین */}
-        <ellipse
-          cx="210"
-          cy="256"
-          rx="132"
-          ry="11"
-          fill="currentColor"
-          opacity={deep ? 0.16 : 0.09}
-        />
+        <ellipse cx="210" cy="256" rx="132" ry="11" fill="currentColor" opacity={deep ? 0.16 : 0.09} />
 
         <g
           stroke="currentColor"
@@ -172,25 +178,13 @@ function Wheel({ cx, cy, r }: { cx: number; cy: number; r: number }) {
  * ابزار کف بر اساس نوع برس.
  * disc: دیسک گرد · cylindrical: رول کشیده · orbital: صفحه مستطیلی
  */
-function BrushTool({
-  cx,
-  cy,
-  width,
-  brush,
-}: {
-  cx: number;
-  cy: number;
-  width: number;
-  brush?: Props["brush"];
-}) {
+function BrushTool({ cx, cy, width, brush }: { cx: number; cy: number; width: number; brush?: Props["brush"] }) {
   const half = width / 2;
 
   if (brush === "cylindrical") {
     return (
       <>
-        <path
-          d={`M${cx - half} ${cy - 12} h${width} a12 12 0 0 1 0 24 h-${width} a12 12 0 0 1 0-24 z`}
-        />
+        <path d={`M${cx - half} ${cy - 12} h${width} a12 12 0 0 1 0 24 h-${width} a12 12 0 0 1 0-24 z`} />
         <path
           d={Array.from({ length: 7 }, (_, i) => {
             const x = cx - half + 6 + (i * (width - 12)) / 6;
@@ -242,11 +236,7 @@ function WalkBehindScrubber({ brush }: { brush?: Props["brush"] }) {
         d={`M112 128 h${tankEnd - 112} a16 16 0 0 1 16 16 v58 a10 10 0 0 1-10 10 H112 a12 12 0 0 1-12-12 v-60 a12 12 0 0 1 12-12 z`}
       />
       {/* پنل بالایی — قطعه رنگی */}
-      <path
-        d="M124 112 h74 a10 10 0 0 1 10 10 v6 H114 v-6 a10 10 0 0 1 10-10 z"
-        fill="url(#pv-accent)"
-        stroke="none"
-      />
+      <path d="M124 112 h74 a10 10 0 0 1 10 10 v6 H114 v-6 a10 10 0 0 1 10-10 z" fill="url(#pv-accent)" stroke="none" />
       {/* سطح آب داخل مخزن */}
       <path d={`M112 178 h${tankEnd - 104}`} opacity="0.4" strokeDasharray="6 7" />
       {/* دسته */}
@@ -316,7 +306,10 @@ function WalkBehindSweeper() {
       <path d="M136 220 v8 M156 225 v9 M176 226 v9 M196 225 v9 M214 220 v8" opacity="0.6" />
       {/* برس کناری */}
       <circle cx="104" cy="216" r="24" />
-      <path d="M104 192 v10 M128 216 h-10 M104 240 v-10 M80 216 h10 M121 199 l-7 7 M121 233 l-7-7 M87 233 l7-7 M87 199 l7 7" opacity="0.7" />
+      <path
+        d="M104 192 v10 M128 216 h-10 M104 240 v-10 M80 216 h10 M121 199 l-7 7 M121 233 l-7-7 M87 233 l7-7 M87 199 l7 7"
+        opacity="0.7"
+      />
       <circle cx="104" cy="216" r="6" fill="url(#pv-accent)" stroke="none" />
       {/* چرخ */}
       <Wheel cx={246} cy={204} r={17} />
@@ -338,7 +331,10 @@ function RideOnSweeper() {
       <path d="M100 144 v-26 h64 v26" />
       {/* برس کناری بزرگ */}
       <circle cx="90" cy="214" r="26" />
-      <path d="M90 188 v11 M116 214 h-11 M90 240 v-11 M64 214 h11 M108 196 l-8 8 M108 232 l-8-8 M72 232 l8-8 M72 196 l8 8" opacity="0.7" />
+      <path
+        d="M90 188 v11 M116 214 h-11 M90 240 v-11 M64 214 h11 M108 196 l-8 8 M108 232 l-8-8 M72 232 l8-8 M72 196 l8 8"
+        opacity="0.7"
+      />
       <Wheel cx={238} cy={210} r={24} />
       <Wheel cx={120} cy={214} r={16} />
     </>

@@ -19,6 +19,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import ProductVisual from "@/components/ui/ProductVisual";
 import { specValue } from "@/lib/format";
+import { srcSetFor } from "@/lib/responsive";
 import { visualScale } from "@/lib/scale";
 import type { ProductCardData } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -185,6 +186,8 @@ export default function FeaturedCoverflow({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={p.image}
+                    srcSet={srcSetFor(p.image)}
+                    sizes="(max-width: 639px) 75vw, 380px"
                     alt={active ? p.name : ""}
                     loading="lazy"
                     decoding="async"
@@ -229,13 +232,14 @@ export default function FeaturedCoverflow({
                 aria-hidden={!active}
               >
                 <h3 className="text-[1.0625rem] font-extrabold leading-tight text-ink">{p.name}</h3>
-                {en && (
-                  <p className="num mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">{en}</p>
-                )}
+                {en && <p className="num mt-1 text-[11px] uppercase tracking-[0.14em] text-muted">{en}</p>}
                 {p.tagline && <p className="mt-3 text-[13px] leading-relaxed text-muted">{p.tagline}</p>}
                 {spec && (
                   <p className="mt-3 flex flex-wrap items-baseline justify-center gap-x-2">
-                    <span dir="ltr" className={cn("text-[1.0625rem] font-extrabold leading-tight text-accent", !spec.text && "num")}>
+                    <span
+                      dir="ltr"
+                      className={cn("text-[1.0625rem] font-extrabold leading-tight text-accent", !spec.text && "num")}
+                    >
                       {specValue(spec)}
                     </span>
                     <span className="text-[13px] text-muted">{spec.label}</span>

@@ -56,6 +56,8 @@ export interface ReadingStat {
 export interface ReadingScene {
   src: string
   alt: string
+  /** srcset اختیاری؛ عرض نمایش همان عرض کارت است. */
+  srcSet?: string
 }
 
 export interface ReadingMorphLabels {
@@ -688,6 +690,10 @@ export default function ReadingMorphCard({
             ref={(el) => { L.slides[j] = el }}
             className="rmc-slide"
             src={loading !== "lazy" || wanted.has(j) ? sc.src : undefined}
+            srcSet={loading !== "lazy" || wanted.has(j) ? sc.srcSet : undefined}
+            // کارت فقط روی گوشی دیده می‌شود؛ روی دسکتاپ پنهان است و نباید عکس
+            // اصلی را بگیرد — کوچک‌ترین نسخه کافی است.
+            sizes={sc.srcSet ? "(max-width: 639px) calc(100vw - 32px), 1px" : undefined}
             alt={j === current ? sc.alt : ""}
             aria-hidden={j === current ? undefined : true}
             width={1536}

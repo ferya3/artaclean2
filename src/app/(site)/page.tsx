@@ -33,6 +33,7 @@ import { FEATURED_STOCK, stockScenes } from "@/lib/category-stock";
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+import { srcSetFor } from "@/lib/responsive";
 
 // نشانی رسمی صفحه اصلی؛ صفحه‌های داخلی هر کدام canonical خودشان را دارند.
 export const metadata: Metadata = { alternates: { canonical: "/" } };
@@ -57,9 +58,7 @@ export default function HomePage() {
 
   // بخش برندها خاموش: نه نوار برند، نه نام برند روی کارت‌ها.
   const brandsOn = brandsEnabled();
-  const brandNames: Record<string, string> = brandsOn
-    ? Object.fromEntries(brands.map((b) => [b.slug, b.name]))
-    : {};
+  const brandNames: Record<string, string> = brandsOn ? Object.fromEntries(brands.map((b) => [b.slug, b.name])) : {};
   const categorySlugs = new Set(categories.map((c) => c.slug));
 
   const serviceCards = services.map((s) => (
@@ -78,7 +77,8 @@ export default function HomePage() {
   const showcaseItems: CategoryShowcaseItem[] = categories.map((c) => {
     const items = all.filter((p) => p.category === c.slug);
     const uploaded = [c.image, ...items.map((p) => p.image)].find((src): src is string => Boolean(src));
-    const scene = uploaded ? { src: uploaded, alt: c.name } : stockScenes(c.slug)[0];
+    const base = uploaded ? { src: uploaded, alt: c.name } : stockScenes(c.slug)[0];
+    const scene = { ...base, srcSet: srcSetFor(base.src) };
     return {
       slug: c.slug,
       name: c.name,
@@ -88,7 +88,10 @@ export default function HomePage() {
         { value: dash(items.length), label: "مدل" },
         // بخش برندها خاموش: آمار برند معنا ندارد.
         brandsOn
-          ? { value: dash(new Set(items.map((p) => p.brand)).size), label: "برند" }
+          ? {
+              value: dash(new Set(items.map((p) => p.brand)).size),
+              label: "برند",
+            }
           : { value: "سراسر کشور", label: "ارسال" },
         {
           value: dash(new Set(items.flatMap((p) => p.applications.map((a) => a.industry))).size),
@@ -112,7 +115,6 @@ export default function HomePage() {
       </div>
       <Highlights items={home.highlights} />
       {brandsOn && <BrandStrip title={home.brandsTitle} brands={brands} />}
-
 
       {/* ══════════════════════════════════════ ۰۳ — مشاور انتخاب دستگاه */}
       <div className="shell pt-10 max-sm:-order-8 max-sm:pt-4 lg:pt-16">
@@ -144,11 +146,7 @@ export default function HomePage() {
           <div className="sm:hidden">
             <CategoryShowcase items={showcaseItems} />
           </div>
-          <Carousel
-            label={home.categoriesTitle}
-            item="[&>*]:w-[40%] sm:[&>*]:w-[28%]"
-            className="max-sm:hidden"
-          >
+          <Carousel label={home.categoriesTitle} item="[&>*]:w-[40%] sm:[&>*]:w-[28%]" className="max-sm:hidden">
             {categories.map((c) => (
               <Link
                 key={c.slug}
@@ -179,11 +177,16 @@ export default function HomePage() {
       {/* ══════════════════════════════════════ 04 — محصولات منتخب
           روی موبایل درست زیر دسته‌بندی. */}
       {/* کارت‌های کناری کاروسل موبایل تا لبه صفحه بیرون می‌زنند؛ بُرش روی خود بخش است. */}
-      <section className="border-y border-line bg-surface py-12 max-sm:-order-6 max-sm:overflow-hidden max-sm:border-t-0 max-sm:py-10 lg:py-20">
+      <section
+        className="cv-auto border-y border-line bg-surface py-12 max-sm:-order-6 max-sm:overflow-hidden max-sm:border-t-0 max-sm:py-10 lg:py-20"
+        style={{ "--cv-h": "1050px" } as React.CSSProperties}
+      >
         {/* فقط موبایل: عکس تمام‌عرض بالای بخش، هم‌قد کادر «چرا ما» (۱۶.۸rem). */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={home.featuredImage || FEATURED_STOCK}
+          srcSet={srcSetFor(home.featuredImage || FEATURED_STOCK)}
+          sizes="100vw"
           alt=""
           loading="lazy"
           decoding="async"
@@ -224,11 +227,8 @@ export default function HomePage() {
 
       {/* ══════════════════════════════════ 05 — راهکار بر اساس صنعت
           روی موبایل زیر «خدمات». */}
-      <section className="section-deep grain py-12 max-sm:-order-3 lg:py-20">
-        <div
-          className="glow -top-16 end-[15%] h-80 w-80 opacity-20"
-          style={{ background: "var(--color-accent)" }}
-        />
+      <section className="cv-auto section-deep grain py-12 max-sm:-order-3 lg:py-20">
+        <div className="glow -top-16 end-[15%] h-80 w-80 opacity-20" style={{ background: "var(--color-accent)" }} />
         <div className="shell relative">
           <Reveal>
             <SectionHeading
@@ -271,7 +271,7 @@ export default function HomePage() {
       <ProcessScroll />
 
       {/* ══════════════════════════════════════════════ 07 — چرا ما */}
-      <section className="shell py-12 max-sm:-order-5 lg:py-20">
+      <section className="cv-auto shell py-12 max-sm:-order-5 lg:py-20">
         <Reveal>
           <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
           {/* گوشی: چرخ عنوان‌ها و شرح کوتاه کنارش (سبک «از خاک تا سازه»). */}
@@ -284,9 +284,7 @@ export default function HomePage() {
                 key={item.title}
                 className="rounded-xl2 border border-line bg-surface p-5 transition-colors hover:bg-canvas lg:p-6"
               >
-                <span className="num block text-xs font-bold text-accent">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
+                <span className="num block text-xs font-bold text-accent">{String(i + 1).padStart(2, "0")}</span>
                 <p className="mt-3 font-bold leading-6 lg:mt-4">{item.title}</p>
                 <p className="mt-2 text-sm leading-7 text-muted">{item.body}</p>
               </div>
@@ -296,7 +294,7 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════════ 07 — پروژه‌ها */}
-      <section className="border-y border-line bg-surface py-12 lg:py-20">
+      <section className="cv-auto border-y border-line bg-surface py-12 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -330,7 +328,7 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════════ 08 — خدمات */}
-      <section className="shell py-12 max-sm:-order-4 lg:py-20">
+      <section className="cv-auto shell py-12 max-sm:-order-4 lg:py-20">
         <Reveal>
           <SectionHeading
             eyebrow={home.servicesEyebrow}
@@ -352,7 +350,7 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════════ 09 — دانش */}
-      <section className="border-t border-line bg-surface py-12 lg:py-20">
+      <section className="cv-auto border-t border-line bg-surface py-12 lg:py-20">
         <div className="shell">
           <Reveal>
             <SectionHeading
@@ -387,16 +385,14 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════════════ 10 — CTA پایانی */}
-      <section className="section-deep grain py-14 lg:py-24">
+      <section className="cv-auto section-deep grain py-14 lg:py-24">
         <div
           className="glow bottom-[-6rem] start-1/2 h-96 w-[36rem] -translate-x-1/2 opacity-25"
           style={{ background: "var(--color-accent)" }}
         />
         <div className="shell relative text-center">
           <Reveal>
-            <h2 className="mx-auto max-w-3xl text-section font-black text-white text-balance">
-              {home.ctaTitle}
-            </h2>
+            <h2 className="mx-auto max-w-3xl text-section font-black text-white text-balance">{home.ctaTitle}</h2>
             <p className="mx-auto mt-4 max-w-xl leading-8 text-white/55 lg:mt-5 lg:leading-9">{home.ctaLead}</p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row sm:flex-wrap lg:mt-9">
               <Link

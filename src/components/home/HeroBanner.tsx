@@ -7,6 +7,7 @@ import { HERO_STOCK } from "@/lib/category-stock";
 /** گیف شفاف ۱×۱: منبع <picture> برای عرضی که این بنر در آن پنهان است. */
 const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 import { buttonVariants } from "@/components/ui/button";
+import { srcSetFor } from "@/lib/responsive";
 import type { HomeSettings } from "@/lib/site";
 import { cn } from "@/lib/utils";
 
@@ -102,10 +103,7 @@ function MobileHero({ banner }: { banner: Banner }) {
           </h1>
           <Link
             href={banner.heroPrimaryHref}
-            className={cn(
-              buttonVariants({ variant: "accent" }),
-              "mt-3.5 w-fit rounded-full px-4 py-2 text-[12.5px]",
-            )}
+            className={cn(buttonVariants({ variant: "accent" }), "mt-3.5 w-fit rounded-full px-4 py-2 text-[12.5px]")}
           >
             {banner.heroPrimaryLabel}
           </Link>
@@ -129,6 +127,8 @@ function DesktopHero({ banner }: { banner: Banner }) {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={HERO_STOCK[0]}
+            srcSet={srcSetFor(HERO_STOCK[0])}
+            sizes="calc(100vw - 32px)"
             alt=""
             fetchPriority="high"
             className="block aspect-[16/9] w-full rounded-2xl object-cover lg:aspect-[12/5]"
@@ -150,6 +150,8 @@ function DesktopHero({ banner }: { banner: Banner }) {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={banner.heroImage}
+        srcSet={srcSetFor(banner.heroImage, 2400)}
+        sizes="calc(100vw - 32px)"
         alt={banner.heroOverlay ? "" : `${banner.heroTitleTop} ${banner.heroTitleAccent}`}
         fetchPriority="high"
         className={

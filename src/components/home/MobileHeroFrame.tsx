@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
+import { srcSetFor } from "@/lib/responsive";
 import { cn } from "@/lib/utils";
 
 const INTERVAL = 5000;
@@ -72,6 +73,8 @@ export default function MobileHeroFrame({
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={src}
+          srcSet={srcSetFor(src)}
+          sizes="calc(100vw - 32px)"
           alt={i === index && !children ? alt : ""}
           aria-hidden={i === index ? undefined : true}
           fetchPriority={i === 0 ? "high" : "low"}
