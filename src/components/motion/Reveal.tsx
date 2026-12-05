@@ -1,12 +1,17 @@
 "use client";
 
-import { motion, useInView, useReducedMotion } from "framer-motion";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { cn } from "@/lib/utils";
 
 /**
  * ظاهر شدن هنگام ورود به viewport.
+ *
  * یک‌بار اجرا می‌شود (بدون پرش هنگام اسکرول به عقب) و در حالت
- * prefers-reduced-motion کاملاً غیرفعال است.
+ * prefers-reduced-motion کاملاً غیرفعال است. خود حرکت CSS است (کلاس .reveal در
+ * globals.css) و اینجا فقط IntersectionObserver کلاس is-shown را می‌گذارد —
+ * قبلاً framer-motion بود، حدود ۱۴۰ کیلوبایت جاوااسکریپت فقط برای همین، روی
+ * هر صفحه.
  */
 export default function Reveal({
   children,
@@ -21,70 +26,42 @@ export default function Reveal({
   className?: string;
   as?: "div" | "section" | "li" | "article";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.12, margin: "0px 0px -8% 0px" });
-  const reduced = useReducedMotion();
+  const ref = useRef<HTMLElement>(null);
+  const [shown, setShown] = useState(false);
 
-  // motion.li و motion.div تایپ ref متفاوتی دارند و اتحاد آن‌ها تهی می‌شود.
-  // عنصر در زمان اجرا درست است؛ کست فقط برای یکسان کردن تایپ ref است.
-  const Tag = motion[as] as typeof motion.div;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      setShown(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setShown(true);
+        observer.disconnect();
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const Tag = as as React.ElementType;
 
   return (
     <Tag
       ref={ref}
-      className={className}
-      initial={reduced ? false : { opacity: 0, y }}
-      animate={inView || reduced ? { opacity: 1, y: 0 } : undefined}
-      transition={{ duration: 0.7, delay: delay / 1000, ease: [0.22, 1, 0.36, 1] }}
+      className={cn("reveal", shown && "is-shown", className)}
+      style={
+        {
+          "--reveal-y": `${y}px`,
+          transitionDelay: shown && delay ? `${delay}ms` : undefined,
+        } as React.CSSProperties
+      }
     >
       {children}
     </Tag>
-  );
-}
-
-/** نسخه فهرستی: هر فرزند با فاصله زمانی کوتاه پشت سر قبلی می‌آید. */
-export function RevealGroup({
-  children,
-  className,
-  stagger = 0.07,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  stagger?: number;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.08 });
-  const reduced = useReducedMotion();
-
-  return (
-    <motion.div
-      ref={ref}
-      className={className}
-      initial={reduced ? false : "hidden"}
-      animate={inView || reduced ? "shown" : undefined}
-      variants={{ shown: { transition: { staggerChildren: stagger } } }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
-export const revealItem = {
-  hidden: { opacity: 0, y: 24 },
-  shown: { opacity: 1, y: 0, transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] } },
-} as const;
-
-/** فرزند RevealGroup. */
-export function RevealItem({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
-  return (
-    <motion.div variants={revealItem} className={className}>
-      {children}
-    </motion.div>
   );
 }

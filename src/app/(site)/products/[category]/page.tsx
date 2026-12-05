@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
+import ProductCard from "@/components/product/ProductCard";
 import CategoryBrowser from "@/components/catalog/CategoryBrowser";
 import { Breadcrumbs, PageHeader } from "@/components/ui/Primitives";
 import {
@@ -13,6 +14,7 @@ import {
   productsByCategory,
   toCardData,
 } from "@/lib/content";
+import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { brandsEnabled } from "@/lib/site";
 
@@ -71,7 +73,33 @@ export default async function CategoryPage({ params }: Params) {
       </div>
 
       <div className="shell pb-16">
-        <Suspense fallback={<div className="py-20 text-center text-sm text-muted">در حال بارگذاری…</div>}>
+        {/* کارت‌ها h3 دارند؛ بدون h2 بین آن‌ها و h1، ترتیب عنوان‌ها می‌شکست. */}
+        <h2 className="sr-only">مدل‌های {cat.name}</h2>
+        {/*
+          fallback همان گرید محصولات است، از سرور: فیلترها از URL خوانده
+          می‌شوند (useSearchParams) و تا hydration فقط fallback در HTML است.
+          قبلاً یک خط «در حال بارگذاری» بود و با رسیدن محصولات، فوتر پایین
+          می‌پرید (CLS در PageSpeed).
+        */}
+        <Suspense
+          fallback={
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="hidden lg:col-span-3 lg:block" />
+              <div className="lg:col-span-9">
+                <div className="mb-5 flex min-h-10 items-center">
+                  <p className="text-sm text-muted">
+                    <span className="num font-semibold text-ink">{fa(items.length)}</span> دستگاه
+                  </p>
+                </div>
+                <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+                  {items.map((p) => (
+                    <ProductCard key={p.slug} product={p} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          }
+        >
           <CategoryBrowser category={cat} items={items} brands={brands} />
         </Suspense>
       </div>

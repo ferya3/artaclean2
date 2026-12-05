@@ -3,6 +3,9 @@ import Link from "next/link";
 import MobileHeroFrame from "@/components/home/MobileHeroFrame";
 import ProductVisual from "@/components/ui/ProductVisual";
 import { HERO_STOCK } from "@/lib/category-stock";
+
+/** گیف شفاف ۱×۱: منبع <picture> برای عرضی که این بنر در آن پنهان است. */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 import { buttonVariants } from "@/components/ui/button";
 import type { HomeSettings } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -121,13 +124,16 @@ function DesktopHero({ banner }: { banner: Banner }) {
         <h1 className="sr-only">
           {banner.heroTitleTop} {banner.heroTitleAccent}
         </h1>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={HERO_STOCK[0]}
-          alt=""
-          fetchPriority="high"
-          className="block aspect-[16/9] w-full rounded-2xl object-cover lg:aspect-[12/5]"
-        />
+        <picture>
+          <source media="(max-width: 639px)" srcSet={BLANK} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={HERO_STOCK[0]}
+            alt=""
+            fetchPriority="high"
+            className="block aspect-[16/9] w-full rounded-2xl object-cover lg:aspect-[12/5]"
+          />
+        </picture>
       </section>
     );
   }
@@ -136,16 +142,21 @@ function DesktopHero({ banner }: { banner: Banner }) {
   // متنش داخل عکس است و نباید بریده شود. ولی عکس محیطی زیر متن معمولاً ۴:۳
   // یا ۳:۲ است و با ارتفاع خودش، بنری هزارپیکسلی می‌شد؛ پس در حالت متن‌دار
   // در قاب عریض ثابت بریده می‌شود.
+  // بنر دسکتاپ روی گوشی display:none است؛ منبع خالیِ <picture> نمی‌گذارد
+  // گوشی عکس بزرگ دسکتاپ را بی‌دلیل دانلود کند.
   const picture = (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={banner.heroImage}
-      alt={banner.heroOverlay ? "" : `${banner.heroTitleTop} ${banner.heroTitleAccent}`}
-      fetchPriority="high"
-      className={
-        banner.heroOverlay ? "block aspect-[16/9] w-full object-cover lg:aspect-[12/5]" : "block h-auto w-full"
-      }
-    />
+    <picture>
+      <source media="(max-width: 639px)" srcSet={BLANK} />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={banner.heroImage}
+        alt={banner.heroOverlay ? "" : `${banner.heroTitleTop} ${banner.heroTitleAccent}`}
+        fetchPriority="high"
+        className={
+          banner.heroOverlay ? "block aspect-[16/9] w-full object-cover lg:aspect-[12/5]" : "block h-auto w-full"
+        }
+      />
+    </picture>
   );
 
   if (!banner.heroOverlay) {

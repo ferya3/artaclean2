@@ -105,12 +105,16 @@ export default function ProductCard({
             {product.kpis.slice(0, 3).map((spec) => {
               const ratio = ratioOf(spec.key, spec.value);
               return (
-                <div key={spec.key}>
-                  <div className="flex items-baseline justify-between gap-3 text-[13px]">
-                    <dt className="text-muted">{spec.label}</dt>
-                    <dd className={`font-bold ${spec.text ? "" : "num"}`}>{specValue(spec)}</dd>
-                  </div>
-                  {ratio !== null && <SpecBar ratio={ratio} />}
+                // dl > div > (dt, dd, dd): نوار نسبت هم یک dd است، نه عنصر آزاد
+                // کنار dt/dd — ساختار نامعتبر برای صفحه‌خوان (Lighthouse).
+                <div key={spec.key} className="flex flex-wrap items-baseline justify-between gap-x-3 text-[13px]">
+                  <dt className="text-muted">{spec.label}</dt>
+                  <dd className={`font-bold ${spec.text ? "" : "num"}`}>{specValue(spec)}</dd>
+                  {ratio !== null && (
+                    <dd className="w-full" aria-hidden>
+                      <SpecBar ratio={ratio} />
+                    </dd>
+                  )}
                 </div>
               );
             })}

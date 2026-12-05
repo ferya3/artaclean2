@@ -8,6 +8,13 @@ import { cn } from "@/lib/utils";
 const INTERVAL = 5000;
 
 /**
+ * گیف شفاف ۱×۱ — منبع <picture> برای عرض دسکتاپ. قاب موبایل روی دسکتاپ
+ * display:none است ولی مرورگر عکسِ پنهان را هم دانلود می‌کند؛ با این منبع
+ * فقط همین چند بایت را می‌گیرد.
+ */
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
+/**
  * قاب بنر موبایل با تا سه عکس.
  *
  * عکس‌ها روی هم‌اند و با محو شدن عوض می‌شوند (هر پنج ثانیه، یا با کشیدن
@@ -29,34 +36,55 @@ export default function MobileHeroFrame({
 }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
+  // عکس‌های دوم و سوم تا بعد از رنگ‌آمیزی صفحه دانلود نمی‌شوند: با عکس اول
+  // (LCP) سر پهنای باند رقابت نکنند. نوبت اولِ تعویض هم پنج ثانیه بعد است.
+  const [rest, setRest] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const n = images.length;
 
   useEffect(() => {
-    if (n < 2 || paused) return;
+    if (n < 2) return;
+    const go = () => setRest(true);
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(go, 1200);
+      return () => window.clearTimeout(id);
+    }
+    window.addEventListener("load", go, { once: true });
+    return () => window.removeEventListener("load", go);
+  }, [n]);
+
+  useEffect(() => {
+    if (n < 2 || paused || !rest) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setTimeout(() => setIndex((i) => (i + 1) % n), INTERVAL);
     return () => window.clearTimeout(id);
-  }, [index, n, paused]);
+  }, [index, n, paused, rest]);
 
-  const go = (d: number) => setIndex((i) => (i + d + n) % n);
+  const go = (d: number) => {
+    setRest(true);
+    setIndex((i) => (i + d + n) % n);
+  };
 
-  const slides = images.map((src, i) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      key={src + i}
-      src={src}
-      alt={i === index && !children ? alt : ""}
-      aria-hidden={i === index ? undefined : true}
-      fetchPriority={i === 0 ? "high" : undefined}
-      loading={i === 0 ? "eager" : "lazy"}
-      decoding="async"
-      className={cn(
-        "absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ease-out",
-        i === index ? "opacity-100" : "opacity-0",
-      )}
-    />
-  ));
+  const slides = images.map((src, i) =>
+    i > 0 && !rest ? null : (
+      <picture key={src + i}>
+        <source media="(min-width: 640px)" srcSet={BLANK} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={src}
+          alt={i === index && !children ? alt : ""}
+          aria-hidden={i === index ? undefined : true}
+          fetchPriority={i === 0 ? "high" : "low"}
+          loading="eager"
+          decoding="async"
+          className={cn(
+            "absolute inset-0 -z-20 h-full w-full object-cover transition-opacity duration-700 ease-out",
+            i === index ? "opacity-100" : "opacity-0",
+          )}
+        />
+      </picture>
+    ),
+  );
 
   const frame = (
     <div
@@ -89,6 +117,7 @@ export default function MobileHeroFrame({
               aria-current={i === index}
               onClick={(e) => {
                 e.preventDefault();
+                setRest(true);
                 setIndex(i);
                 setPaused(true);
               }}

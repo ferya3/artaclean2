@@ -42,7 +42,8 @@ import * as React from "react"
  * - `index` / `onIndexChange` let a parent drive the scene (e.g. one scene
  *   per item, with the text props following it), `swipe` turns a sideways
  *   swipe into next/previous, and `loading="lazy"` only fetches the
- *   current scene and its neighbours.
+ *   current scene and its neighbours, and only once the page has loaded (or
+ *   the scene is changed), so they never compete with the page's LCP image.
  */
 
 export interface ReadingStat {
@@ -559,16 +560,28 @@ export default function ReadingMorphCard({
   const current = mod(index)
 
   // Lazy: fetch the current scene and its neighbours, and keep whatever has loaded.
-  const [wanted, setWanted] = React.useState<Set<number>>(() => new Set([0, 1 % n, mod(-1)]))
+  const [wanted, setWanted] = React.useState<Set<number>>(() => new Set())
+  const [pageLoaded, setPageLoaded] = React.useState(false)
   React.useEffect(() => {
     if (loading !== "lazy") return
+    const go = () => setPageLoaded(true)
+    if (document.readyState === "complete") {
+      const id = window.setTimeout(go, 400)
+      return () => window.clearTimeout(id)
+    }
+    window.addEventListener("load", go, { once: true })
+    return () => window.removeEventListener("load", go)
+  }, [loading])
+  React.useEffect(() => {
+    if (loading !== "lazy") return
+    if (!pageLoaded && index === 0) return
     setWanted((w) => {
       const next = [current, mod(current + 1), mod(current - 1)]
       if (next.every((j) => w.has(j))) return w
       return new Set([...w, ...next])
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, loading])
+  }, [current, loading, pageLoaded, index])
 
   const swipeStart = React.useRef<{ x: number; y: number } | null>(null)
 

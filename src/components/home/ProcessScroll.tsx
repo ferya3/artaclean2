@@ -1,11 +1,8 @@
 "use client";
 
-import { useGSAP } from "@gsap/react";
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ClipboardList, Headset, PackageCheck, Truck, Wrench } from "lucide-react";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -60,46 +57,65 @@ export default function ProcessScroll() {
   const root = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
-  useGSAP(
-    () => {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      gsap.registerPlugin(ScrollTrigger);
+  // GSAP فقط از ۱۰۲۴ پیکسل به بالا لازم است و همان‌جا با import پویا می‌آید؛
+  // گوشی (اسکرول افقی بومی) هیچ‌وقت دانلودش نمی‌کند.
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const desktop = window.matchMedia("(min-width: 1024px)");
 
-      const mm = gsap.matchMedia();
+    let revert: (() => void) | undefined;
+    let cancelled = false;
+    let started = false;
 
-      mm.add("(min-width: 1024px)", () => {
-        const el = track.current;
-        if (!el) return;
+    const start = () => {
+      if (started || !desktop.matches) return;
+      started = true;
+      void Promise.all([import("gsap"), import("gsap/ScrollTrigger")]).then(([{ gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
 
-        const distance = () => el.scrollWidth - el.clientWidth;
-        if (distance() <= 0) return;
+        const mm = gsap.matchMedia();
+        mm.add("(min-width: 1024px)", () => {
+          const el = track.current;
+          if (!el) return;
 
-        const tween = gsap.to(el, {
-          // در RTL محتوا از راست شروع می‌شود، پس جابه‌جایی مثبت است.
-          x: () => distance(),
-          ease: "none",
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: () => `+=${distance() + window.innerHeight * 0.4}`,
-            pin: true,
-            scrub: 0.6,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-          },
+          const distance = () => el.scrollWidth - el.clientWidth;
+          if (distance() <= 0) return;
+
+          const tween = gsap.to(el, {
+            // در RTL محتوا از راست شروع می‌شود، پس جابه‌جایی مثبت است.
+            x: () => distance(),
+            ease: "none",
+            scrollTrigger: {
+              trigger: root.current,
+              start: "top top",
+              end: () => `+=${distance() + window.innerHeight * 0.4}`,
+              pin: true,
+              scrub: 0.6,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          return () => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+            gsap.set(el, { x: 0 });
+          };
         });
-
-        return () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-          gsap.set(el, { x: 0 });
-        };
+        revert = () => mm.revert();
       });
+    };
 
-      return () => mm.revert();
-    },
-    { scope: root },
-  );
+    start();
+    // پنجره‌ای که بعداً از مرز دسکتاپ رد شود هم انیمیشن را بگیرد.
+    desktop.addEventListener("change", start);
+    return () => {
+      cancelled = true;
+      desktop.removeEventListener("change", start);
+      revert?.();
+    };
+  }, []);
 
   return (
     <section ref={root} className="section-deep grain overflow-hidden py-12 lg:h-screen lg:py-0">

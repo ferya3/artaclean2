@@ -1,31 +1,41 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+
+/**
+ * بار اولی که صفحه در این تب باز می‌شود؟ — متغیر ماژول، نه state: template
+ * در هر پیمایش دوباره mount می‌شود و state از دست می‌رود. روی سرور هیچ effectی
+ * اجرا نمی‌شود، پس سرور همیشه نسخه بی‌گذار را می‌سازد و با hydration بار اول
+ * یکی است.
+ */
+let firstLoad = true;
 
 /**
  * گذار بین صفحات.
  *
  * template.tsx (نه layout.tsx) چون باید در هر پیمایش دوباره mount شود.
  *
- * گذار عمداً فقط «ورود» دارد و خیلی کوتاه است. گذار خروج یعنی کاربر باید
- * منتظر محو شدن صفحه قبل بماند تا صفحه بعد بیاید؛ روی سایتی که کارش رساندن
- * سریع کاربر به مشخصات فنی است، این تأخیر هزینه است نه جلوه.
+ * گذار فقط روی پیمایش داخل سایت است، نه بار اول: قبلاً کل صفحه با opacity
+ * صفر از سرور می‌آمد و تا اجرای جاوااسکریپت پنهان می‌ماند — روی گوشی با CPU
+ * کند، ۴.۷ ثانیه صفحه سفید با اینکه عکس بنر از ثانیه اول رسیده بود (LCP در
+ * PageSpeed). حرکت با CSS است (.page-enter در globals.css، که در
+ * prefers-reduced-motion خاموش است)، نه framer-motion. فقط «ورود» دارد و
+ * خیلی کوتاه است؛ گذار خروج یعنی کاربر منتظر محو شدن صفحه قبل بماند.
  */
 export default function Template({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const reduced = useReducedMotion();
+  const [animate] = useState(() => !firstLoad);
 
-  if (reduced) return <>{children}</>;
+  useEffect(() => {
+    firstLoad = false;
+  }, []);
+
+  if (!animate) return <>{children}</>;
 
   return (
-    <motion.div
-      key={pathname}
-      initial={{ opacity: 0, y: 8 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-    >
+    <div key={pathname} className="page-enter">
       {children}
-    </motion.div>
+    </div>
   );
 }

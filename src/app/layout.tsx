@@ -40,7 +40,13 @@ export function generateMetadata(): Metadata {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        {/* بدون جاوااسکریپت، بخش‌های Reveal هرگز «دیده‌شده» نمی‌شوند؛ پس پنهان نمانند. */}
+        <noscript>
+          <style>{".reveal{opacity:1!important;transform:none!important}"}</style>
+        </noscript>
+        {children}
+      </body>
     </html>
   );
 }

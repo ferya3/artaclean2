@@ -156,7 +156,8 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
             </button>
           </div>
 
-          <Link href="/" className="justify-self-center" aria-label={`${site.brandName} — خانه`}>
+          {/* نام لینک همان متن لوگوست؛ aria-label جدا با متن دیده‌شده نمی‌خواند. */}
+          <Link href="/" className="justify-self-center">
             <Logo site={site} size="lg" />
           </Link>
 
@@ -166,7 +167,8 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
               className="relative flex items-center gap-2.5 rounded-xl p-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent"
             >
               <GitCompareArrows className="size-6" strokeWidth={1.8} aria-hidden />
-              <span className="hidden lg:inline">مقایسه</span>
+              {/* روی گوشی فقط آیکون دیده می‌شود؛ نام برای صفحه‌خوان می‌ماند. */}
+              <span className="max-lg:sr-only">مقایسه</span>
               {items.length > 0 && (
                 <span className="absolute -top-0.5 start-6 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-accent px-1 text-[10px] font-bold text-white">
                   <span className="num">{items.length}</span>
@@ -178,7 +180,7 @@ export default function Header({ nav, site }: { nav: SiteNav; site: HeaderSite }
               className="flex items-center gap-2.5 rounded-xl p-2 text-[15px] font-semibold text-ink transition-colors hover:text-accent"
             >
               <ClipboardList className="size-6" strokeWidth={1.8} aria-hidden />
-              <span className="hidden lg:inline">درخواست پیش‌فاکتور</span>
+              <span className="max-lg:sr-only">درخواست پیش‌فاکتور</span>
             </Link>
           </div>
         </div>
