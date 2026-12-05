@@ -94,6 +94,12 @@ export interface ReadingMorphCardProps {
   titleSize?: [number, number]
   /** Where the title sits on the dark face. */
   restTitle?: "top" | "bottom"
+  /**
+   * Optional decoration drawn just after the title on the closed face (e.g. a
+   * pulsing "tap" cue). Decorative only: rendered aria-hidden, ignores
+   * pointer events, and is hidden while the card is open.
+   */
+  restHint?: React.ReactNode
   /** Show the button on the dark face; false = it fades in on the light face only. */
   restButton?: boolean
   /** Spring stiffness (rad/s); higher is faster. */
@@ -209,6 +215,12 @@ const css =
   ".rmc-ghost-a .rmc-gbtn{height:38px;padding:0 20px}" +
   ".rmc-ghost-b .rmc-gbtn{height:42px;padding:0 20px}" +
   ".rmc-live{position:absolute;left:0;top:0;will-change:transform}" +
+  // The hint follows the title text in the same row; negative block margins keep
+  // the row at the title's own line height so the measured geometry still holds.
+  ".rmc-ink>.rmc-inkl-hint{display:flex;align-items:center;gap:10px}" +
+  ".rmc-inkl-hint>.rmc-t{flex:0 1 auto;min-width:0}" +
+  ".rmc-hint{flex:none;display:flex;margin-block:-8px;pointer-events:none;transition:opacity .2s ease}" +
+  ".rmc-card[data-open=\"true\"] .rmc-hint{opacity:0}" +
   ".rmc-ink>span{display:block}" +
   ".rmc-ink>.rmc-inkd{position:absolute;left:0;top:0;width:100%}" +
   ".rmc-inkl .rmc-t,.rmc-inkl .rmc-sv{color:#f6f4f0}.rmc-inkd .rmc-t,.rmc-inkd .rmc-sv{color:#141416}" +
@@ -273,6 +285,7 @@ export default function ReadingMorphCard({
   loading = "eager",
   titleSize = [25, 29],
   restTitle = "top",
+  restHint,
   restButton = true,
   omega = OMEGA,
   index: indexProp,
@@ -327,7 +340,9 @@ export default function ReadingMorphCard({
       const c = inkCut(b.y, b.h, fb)
       const l = el.children[0] as HTMLElement
       const d = el.children[1] as HTMLElement
-      if (l) l.style.clipPath = "inset(0 -40px " + c[0] + "px -40px)"
+      // Light ink may spill 20px above/below its box (room for a restHint's
+      // ripple) — except where the frame edge actually cuts through it.
+      if (l) l.style.clipPath = "inset(-20px -40px " + (c[0] > 0 ? c[0] : -20) + "px -40px)"
       if (d) d.style.clipPath = "inset(" + c[1] + "px -40px 0 -40px)"
     }
 
@@ -733,7 +748,11 @@ export default function ReadingMorphCard({
         ref={(el) => { L.title = el }}
         style={{ zIndex: 2, fontSize: titleRest === titleOpen ? titleRest : undefined }}
       >
-        <span className="rmc-inkl"><span className="rmc-t" style={{ fontSize: "inherit" }}>{title}</span></span>
+        <span className={"rmc-inkl" + (restHint ? " rmc-inkl-hint" : "")}>
+          <span className="rmc-t" style={{ fontSize: "inherit" }}>{title}</span>
+          {/* In the light ink only: that is the ink shown on the closed face. */}
+          {restHint ? <span className="rmc-hint" aria-hidden="true">{restHint}</span> : null}
+        </span>
         <span className="rmc-inkd" aria-hidden="true"><span className="rmc-t" style={{ fontSize: "inherit" }}>{title}</span></span>
       </div>
       <div className="rmc-live rmc-ink" ref={(el) => { L.author = el }} style={{ zIndex: 2 }}>

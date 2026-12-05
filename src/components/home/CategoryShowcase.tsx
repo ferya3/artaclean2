@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, Pointer } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
@@ -19,6 +19,20 @@ export type CategoryShowcaseItem = {
   /** یک عکس برای هر دسته. */
   scene: ReadingScene;
 };
+
+/**
+ * نشانه «لمس کن» کنار نام دسته روی عکس: انگشتی که هر چند ثانیه یک بار
+ * فشار می‌دهد و موجی از نوک آن پخش می‌شود — تا کاربر بداند با لمس کارت،
+ * توضیح دسته و دکمه محصولاتش باز می‌شود. حرکت CSS است (.cs-tap در
+ * globals.css)، فقط transform و opacity، و در prefers-reduced-motion ثابت.
+ */
+const TAP_HINT = (
+  <span className="cs-tap">
+    <span className="cs-tap-ring" />
+    <span className="cs-tap-ring cs-tap-ring-2" />
+    <Pointer className="cs-tap-icon" strokeWidth={2} />
+  </span>
+);
 
 const LABELS = {
   card: "کارت دسته",
@@ -114,6 +128,7 @@ export default function CategoryShowcase({
           titleSize={[18, 18]}
           restTitle="bottom"
           restButton={false}
+          restHint={TAP_HINT}
           omega={11}
         />
         {/*
