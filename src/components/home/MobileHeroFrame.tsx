@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import { srcSetFor } from "@/lib/responsive";
+import { useInView } from "@/lib/use-in-view";
 import { cn } from "@/lib/utils";
 
 const INTERVAL = 5000;
@@ -41,6 +42,9 @@ export default function MobileHeroFrame({
   // (LCP) سر پهنای باند رقابت نکنند. نوبت اولِ تعویض هم پنج ثانیه بعد است.
   const [rest, setRest] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  // بعد از اسکرول به پایین، عکس‌های بنر پشت صحنه عوض نمی‌شوند.
+  const inView = useInView(frameRef, 0.2);
   const n = images.length;
 
   useEffect(() => {
@@ -55,11 +59,11 @@ export default function MobileHeroFrame({
   }, [n]);
 
   useEffect(() => {
-    if (n < 2 || paused || !rest) return;
+    if (n < 2 || paused || !rest || !inView) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const id = window.setTimeout(() => setIndex((i) => (i + 1) % n), INTERVAL);
     return () => window.clearTimeout(id);
-  }, [index, n, paused, rest]);
+  }, [index, n, paused, rest, inView]);
 
   const go = (d: number) => {
     setRest(true);
@@ -91,6 +95,7 @@ export default function MobileHeroFrame({
 
   const frame = (
     <div
+      ref={frameRef}
       className="relative isolate aspect-[8/5] overflow-hidden rounded-2xl bg-deep"
       style={{ touchAction: n > 1 ? "pan-y" : undefined }}
       onPointerDown={(e) => {

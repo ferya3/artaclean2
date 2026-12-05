@@ -13,6 +13,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { fa } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { useInView } from "@/lib/use-in-view";
 
 /**
  * «چرا ما» روی موبایل — به شکل بخش «از خاک تا سازه» سایت کیان‌بهساز
@@ -43,6 +44,7 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
   const [reduced, setReduced] = useState(false);
   const [kick, setKick] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(rootRef);
 
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -51,13 +53,11 @@ export default function TrustWheel({ items }: { items: { title: string; body: st
   // هر بار از نو زمان‌بندی می‌شود: وقتی کاربر خودش عنوانی را می‌زند، نباید
   // یک لحظه بعد چرخ زیر دستش جلو برود.
   useEffect(() => {
-    if (reduced || paused || count < 2) return;
-    const id = window.setInterval(() => {
-      if (rootRef.current?.offsetParent === null) return;
-      setStep((s) => s + 1);
-    }, AUTOPLAY_MS);
+    // فقط وقتی دیده می‌شود (useInView) — چرخ پایین صفحه است.
+    if (reduced || paused || !inView || count < 2) return;
+    const id = window.setInterval(() => setStep((s) => s + 1), AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [reduced, paused, count, kick]);
+  }, [reduced, paused, inView, count, kick]);
 
   const index = count ? ((step % count) + count) % count : 0;
   const current = len ? index % len : 0;

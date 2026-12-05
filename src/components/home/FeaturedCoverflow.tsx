@@ -20,6 +20,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import ProductVisual from "@/components/ui/ProductVisual";
 import { specValue } from "@/lib/format";
 import { srcSetFor } from "@/lib/responsive";
+import { useInView } from "@/lib/use-in-view";
 import { visualScale } from "@/lib/scale";
 import type { ProductCardData } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -76,20 +77,18 @@ export default function FeaturedCoverflow({
   const swiped = useRef(false);
   // هر تعامل زمان‌بندی را از نو شروع می‌کند؛ این شمارنده effect را دوباره می‌اندازد.
   const [kick, setKick] = useState(0);
+  const inView = useInView(rootRef);
 
   useEffect(() => {
     setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }, []);
 
   useEffect(() => {
-    if (reduced || paused || count < 2) return;
-    const id = window.setInterval(() => {
-      // کاروسلی که با breakpoint پنهان شده نباید پشت پرده بچرخد.
-      if (rootRef.current?.offsetParent === null) return;
-      setStep((s) => s + 1);
-    }, AUTOPLAY_MS);
+    // فقط وقتی دیده می‌شود (useInView): نه پایین صفحه، نه پنهان با breakpoint.
+    if (reduced || paused || !inView || count < 2) return;
+    const id = window.setInterval(() => setStep((s) => s + 1), AUTOPLAY_MS);
     return () => window.clearInterval(id);
-  }, [reduced, paused, count, kick]);
+  }, [reduced, paused, inView, count, kick]);
 
   const index = ((step % count) + count) % count;
 

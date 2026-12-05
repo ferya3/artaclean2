@@ -6,7 +6,7 @@ import { useEffect, useState } from "react";
 import { useCompare } from "@/store/compare";
 import { compareAction } from "@/lib/actions/catalog";
 import { areaLabels, machineTypeLabels, powerSourceLabels } from "@/lib/data/taxonomy";
-import { fa, specValue } from "@/lib/format";
+import { fa, num, specValue } from "@/lib/format";
 import type { AreaBand, Product, Spec } from "@/lib/types";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -235,7 +235,7 @@ function buildRows(picked: Product[]): Row[] {
       "بازه متراژ پوششی",
       picked.map(
         (p) =>
-          `${p.facets.areaMin.toLocaleString("en-US")}–${p.facets.areaMax.toLocaleString("en-US")} m²`,
+          `${num(p.facets.areaMin)}–${num(p.facets.areaMax)} m²`,
       ),
       true,
     ),
