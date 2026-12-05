@@ -9,6 +9,23 @@ import type { DatabaseSync } from "node:sqlite";
  */
 
 /**
+ * نسخه‌ی ۵: پیش‌نویس‌ها ته فهرست.
+ *
+ * نسخه‌ی ۳ هفت دسته و محصولاتشان را پیش‌نویس کرد ولی جایشان را نگه داشت؛ در
+ * فهرست پنل لای دسته‌های فعال می‌نشستند و معلوم نبود کدام روی سایت است.
+ * ترتیب فعال‌ها همان می‌ماند و پیش‌نویس‌ها بعد از آن‌ها می‌آیند.
+ */
+export function migrateToV5(connection: DatabaseSync) {
+  const update = connection.prepare("UPDATE content SET position = ? WHERE collection = ? AND slug = ?");
+  for (const collection of ["categories", "products"]) {
+    const rows = connection
+      .prepare("SELECT slug FROM content WHERE collection = ? ORDER BY published DESC, position, slug")
+      .all(collection) as { slug: string }[];
+    rows.forEach((row, index) => update.run(index, collection, row.slug));
+  }
+}
+
+/**
  * نسخه‌ی ۴: بنر صفحه اصلی بدون متن. پیش‌فرض کد هم همین است، ولی روی سایتی که
  * تنظیمات صفحه اصلی را یک بار ذخیره کرده، مقدار قدیمی (روشن) در دیتابیس است.
  */

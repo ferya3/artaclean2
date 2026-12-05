@@ -1,4 +1,4 @@
-import { ChevronDown, ChevronUp, Eye, EyeOff, Pencil, Plus, Search } from "lucide-react";
+import { ChevronDown, ChevronUp, Eye, EyeOff, ImageOff, Pencil, Plus, Search } from "lucide-react";
 import { notFound } from "next/navigation";
 
 import { moveContentAction, togglePublishedAction } from "@/app/(admin)/admin/actions";
@@ -29,9 +29,13 @@ export default async function CollectionListPage({ params, searchParams }: Param
 
   // فهرست فقط به عنوان و زیرعنوان نیاز دارد؛ بدنه کامل رکوردها خوانده
   // نمی‌شود تا صفحه با رشد کاتالوگ کند نشود.
-  const fields = [schema.titleField, schema.subtitleField].filter(
-    (f): f is string => Boolean(f),
-  );
+  // جای هر فیلد در row.values ثابت است: ۰ عنوان، ۱ زیرعنوان، ۲ عکس.
+  // فیلد نبوده هم جا می‌گیرد (با نام عنوان، که خوانده و نادیده گرفته می‌شود).
+  const fields = [
+    schema.titleField,
+    schema.subtitleField ?? schema.titleField,
+    schema.imageField ?? schema.titleField,
+  ];
   const all = listSummaries(collection, fields);
 
   const query = (one(sp.q) ?? "").trim();
@@ -143,12 +147,28 @@ export default async function CollectionListPage({ params, searchParams }: Param
                     </div>
                   )}
 
+                  {schema.imageField && (
+                    // تصویر کوچک: با یک نگاه معلوم است کدام ردیف عکس دارد.
+                    <AdminLink
+                      href={editHref}
+                      className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg border border-line bg-canvas text-muted"
+                      aria-label={`ویرایش ${row.values[0] || row.slug}`}
+                    >
+                      {row.values[2] ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={row.values[2]} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <ImageOff className="size-4" aria-hidden />
+                      )}
+                    </AdminLink>
+                  )}
+
                   <div className="min-w-0 flex-1">
                     <AdminLink href={editHref} className="block truncate font-medium hover:text-accent">
                       {row.values[0] || row.slug}
                     </AdminLink>
                     <span className="num mt-0.5 block truncate text-[11px] text-muted" dir="ltr">
-                      {schema.subtitleField && row.values[1]
+                      {schema.subtitleField && row.values[1] && row.values[1] !== row.values[0]
                         ? `${row.slug} · ${row.values[1]}`
                         : row.slug}
                     </span>

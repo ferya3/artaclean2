@@ -119,6 +119,8 @@ export interface CollectionSchema {
   /** نام فیلدی که در فهرست به‌عنوان عنوان دیده می‌شود. */
   titleField: string;
   subtitleField?: string;
+  /** فیلد عکسی که در فهرست پنل به شکل تصویر کوچک کنار هر ردیف می‌آید. */
+  imageField?: string;
   /** آیا پیش‌نویس/انتشار معنا دارد. */
   publishable: boolean;
   /** آیا ترتیب نمایش دستی است. */

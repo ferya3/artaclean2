@@ -250,6 +250,7 @@ const home: SettingsSchema = {
     },
     {
       title: "بخش دسته‌بندی‌ها",
+      hint: "عکس هر دسته اینجا نیست: منوی «دسته‌بندی‌ها» ← ویرایش همان دسته ← کادر «عکس دسته».",
       fields: [
         { kind: "text", name: "categoriesEyebrow", label: "برچسب" },
         { kind: "text", name: "categoriesTitle", label: "عنوان" },
