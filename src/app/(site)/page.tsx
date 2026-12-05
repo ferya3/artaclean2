@@ -106,7 +106,7 @@ export default function HomePage() {
 
   return (
     // فقط موبایل، با order در یک ستون flex: بنر (−۹)، مشاور انتخاب (−۸)،
-    // دسته‌بندی (−۷)، محصولات منتخب (−۶)، چرا ما (−۵)، خدمات (−۴)، راهکارها
+    // دسته‌بندی (−۷)، چرا ما (−۶)، محصولات منتخب (−۵)، خدمات (−۴)، راهکارها
     // (−۳)، بعد بقیه به ترتیب کد. دسکتاپ اصلاً flex نیست و ترتیبش دست نمی‌خورد.
     <div className="max-sm:flex max-sm:flex-col">
       {/* ══════════════════════════ ۰۱ — بنر، نوار مزایا، برندها */}
@@ -175,10 +175,11 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════ 04 — محصولات منتخب
-          روی موبایل درست زیر دسته‌بندی. */}
+          روی موبایل زیر «چرا ما»، نه درست زیر دسته‌بندی: عکس تمام‌عرض بالای
+          این بخش زیر کارت عکس‌دار دسته‌بندی، دو عکس پشت‌سرهم می‌شد. */}
       {/* کارت‌های کناری کاروسل موبایل تا لبه صفحه بیرون می‌زنند؛ بُرش روی خود بخش است. */}
       <section
-        className="cv-auto border-y border-line bg-surface py-12 max-sm:-order-6 max-sm:overflow-hidden max-sm:border-t-0 max-sm:py-10 lg:py-20"
+        className="cv-auto border-y border-line bg-surface py-12 max-sm:-order-5 max-sm:overflow-hidden max-sm:border-t-0 max-sm:py-10 lg:py-20"
         style={{ "--cv-h": "1050px" } as React.CSSProperties}
       >
         {/* فقط موبایل: عکس تمام‌عرض بالای بخش، هم‌قد کادر «چرا ما» (۱۶.۸rem). */}
@@ -270,8 +271,10 @@ export default function HomePage() {
       {/* ════════════════════════════ ۰۶ — مسیر کار (اسکرول افقی pin‌شده) */}
       <ProcessScroll />
 
-      {/* ══════════════════════════════════════════════ 07 — چرا ما */}
-      <section className="cv-auto shell py-12 max-sm:-order-5 lg:py-20">
+      {/* ══════════════════════════════════════════════ 07 — چرا ما
+          روی موبایل درست زیر دسته‌بندی؛ فاصله بالا کمتر چون دسته‌بندی خودش
+          پایین‌فاصله دارد. */}
+      <section className="cv-auto shell py-12 max-sm:-order-6 max-sm:pt-6 lg:py-20">
         <Reveal>
           <SectionHeading eyebrow={home.trustEyebrow} title={home.trustTitle} />
           {/* گوشی: چرخ عنوان‌ها و شرح کوتاه کنارش (سبک «از خاک تا سازه»). */}
