@@ -7,19 +7,26 @@ import "./globals.css";
 
 import { getPage } from "@/lib/content";
 import { siteSettings } from "@/lib/site";
+import { SITE_URL, verificationToken } from "@/lib/site-url";
 
 export function generateMetadata(): Metadata {
   const site = siteSettings();
   const home = getPage("home");
+  const bing = verificationToken(site.bingVerification);
 
   return {
-    metadataBase: new URL(process.env.SITE_URL ?? "https://example.com"),
+    metadataBase: new URL(SITE_URL),
     title: {
       default: home.metaTitle || `${site.brandName} — ${site.description.slice(0, 60)}`,
       template: `%s | ${site.brandName}`,
     },
     description: home.metaDescription || site.description,
     openGraph: { type: "website", locale: "fa_IR", siteName: site.brandName },
+    // کدهای تأیید Search Console و Bing از پنل (تنظیمات سایت ← موتورهای جستجو).
+    verification: {
+      google: verificationToken(site.googleVerification),
+      other: bing ? { "msvalidate.01": bing } : undefined,
+    },
   };
 }
 

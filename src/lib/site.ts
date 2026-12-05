@@ -43,6 +43,10 @@ export interface SiteSettings {
   topbar: string;
   footerAbout: string;
   social: { label: string; href: string }[];
+  /** کد تأیید Google Search Console (خود مقدار یا کل تگ meta). */
+  googleVerification: string;
+  /** کد تأیید Bing Webmaster (msvalidate.01). */
+  bingVerification: string;
 }
 
 export interface HomeSettings {
@@ -135,6 +139,8 @@ export const defaultSite: SiteSettings = {
   footerAbout:
     "تأمین تجهیزات نظافت صنعتی، مشاوره انتخاب دستگاه بر اساس شرایط واقعی سایت، و پشتیبانی فنی و قطعات پس از فروش.",
   social: [],
+  googleVerification: "",
+  bingVerification: "",
 };
 
 export const defaultHome: HomeSettings = {

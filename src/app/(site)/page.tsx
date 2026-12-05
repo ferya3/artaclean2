@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import QuickAdvisor from "@/components/advisor/QuickAdvisor";
@@ -32,6 +33,9 @@ import { FEATURED_STOCK, stockScenes } from "@/lib/category-stock";
 import { fa } from "@/lib/format";
 import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
+
+// نشانی رسمی صفحه اصلی؛ صفحه‌های داخلی هر کدام canonical خودشان را دارند.
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 export default function HomePage() {
   // همه متن‌های این صفحه و فهرست «منتخب» از تنظیمات می‌آید؛ ساختار و چیدمان

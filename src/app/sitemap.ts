@@ -1,5 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { SITE_URL } from "@/lib/site-url";
+
 import {
   getArticles,
   getBrands,
@@ -10,7 +12,7 @@ import {
 } from "@/lib/content";
 import { brandsEnabled } from "@/lib/site";
 
-const BASE = process.env.SITE_URL ?? "https://example.com";
+const BASE = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();

@@ -80,6 +80,28 @@ const site: SettingsSchema = {
       ],
     },
     {
+      title: "موتورهای جستجو",
+      hint: "Search Console ← افزودن ویژگی ← «پیشوند نشانی» (URL prefix) ← روش «تگ HTML»: کل تگ را همین‌جا بچسبانید و ذخیره کنید، بعد در Search Console «تأیید» را بزنید.",
+      fields: [
+        {
+          kind: "text",
+          name: "googleVerification",
+          label: "کد تأیید Google Search Console",
+          dir: "ltr",
+          hint: "کل تگ <meta name=\"google-site-verification\" …> یا فقط مقدار content.",
+          wide: true,
+        },
+        {
+          kind: "text",
+          name: "bingVerification",
+          label: "کد تأیید Bing Webmaster (اختیاری)",
+          dir: "ltr",
+          hint: "کل تگ <meta name=\"msvalidate.01\" …> یا فقط مقدار content.",
+          wide: true,
+        },
+      ],
+    },
+    {
       title: "تماس",
       fields: [
         {

@@ -291,7 +291,7 @@ bash scripts/diagnose.sh        # عیب‌یابی: build کهنه، پروسه
 ADMIN_EMAIL=…
 ADMIN_PASSWORD=…
 DATABASE_PATH=/var/lib/artaclean/artaclean.db
-SITE_URL=https://example.ir
+SITE_URL=https://artaclean.com
 ```
 
 `SITE_URL` پیش از `npm run build` لازم است: robots.txt و sitemap هنگام build
